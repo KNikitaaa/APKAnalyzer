@@ -22,6 +22,14 @@ dependencies {
     implementation("com.android.tools.build:apksig:9.4.0")
 }
 
+tasks.register<JavaExec>("inspectApk") {
+    group = "verification"
+    classpath = sourceSets["main"].runtimeClasspath
+    mainClass.set("com.apkanalyzer.eval.InspectApk")
+    workingDir = rootProject.projectDir
+    args((findProperty("apk") as String?) ?: "", layout.buildDirectory.file("inspection/report.json").get().asFile.path)
+}
+
 // Замер качества на размеченном наборе: ./gradlew :core:evaluate -Psamples=<папка с malicious/ и benign/>
 tasks.register<JavaExec>("evaluate") {
     group = "verification"

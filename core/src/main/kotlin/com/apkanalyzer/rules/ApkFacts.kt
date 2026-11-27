@@ -33,6 +33,11 @@ class ApkFacts(val report: ApkAnalysisReport, val params: RuleParams = RuleParam
     val launcherComponents: List<ComponentInfo> = components.filter {
         (it.type == ComponentType.ACTIVITY || it.type == ComponentType.ACTIVITY_ALIAS) && it.isLauncher && it.enabled
     }
+    /** Альтернативные значки одной activity обычно отключены до выбора пользователем. */
+    val iconSwitcherLaunchers: Set<String> = components.filter {
+        it.type == ComponentType.ACTIVITY_ALIAS && it.isLauncher && it.targetActivity != null
+    }.groupBy { it.targetActivity }.values.filter { aliases -> aliases.size >= 2 && aliases.any { it.enabled } }
+        .flatten().mapTo(mutableSetOf()) { it.name }
 
     /** Все найденные чувствительные API, включая ссылки только из библиотек. */
     val allApiUsages: List<ApiUsage> = report.code?.apiUsages.orEmpty()

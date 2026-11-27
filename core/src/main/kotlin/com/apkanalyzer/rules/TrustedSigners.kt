@@ -28,7 +28,10 @@ data class TrustedSigner(
     val displayDeveloper: String get() = developer.ifBlank { "официальный разработчик $packageName" }
 }
 
-enum class SignerVerdict { OFFICIAL, MISMATCH, UNVERIFIED, UNKNOWN }
+enum class SignerVerdict {
+    OFFICIAL, VERIFIED_REPOSITORY, MISMATCH, UNVERIFIED, UNKNOWN;
+    val confirmed: Boolean get() = this == OFFICIAL || this == VERIFIED_REPOSITORY
+}
 
 data class SignerCheck(
     val verdict: SignerVerdict,
@@ -39,16 +42,23 @@ data class SignerCheck(
 
 object TrustedSigners {
 
-    fun check(packageName: String?, signature: SignatureInfo?, catalog: Map<String, TrustedSigner> = BuiltinSigners.ALL): SignerCheck {
+    fun check(packageName: String?, signature: SignatureInfo?, catalog: Map<String, TrustedSigner> = BuiltinSigners.ALL,
+              repositories: Map<String, Set<Set<String>>> = FdroidSigners.ALL): SignerCheck {
         val certs = signature?.certificates.orEmpty()
-        val known = packageName?.let { catalog[it] } ?: return SignerCheck(SignerVerdict.UNKNOWN, null, certs)
+        val developer = packageName?.let { catalog[it] }
+        val repoSets = repositories[packageName].orEmpty()
+        val known = developer ?: if (repoSets.isNotEmpty()) TrustedSigner(packageName!!, "сборка F-Droid", repoSets.flatten().toSet())
+            else return SignerCheck(SignerVerdict.UNKNOWN, null, certs)
         val verified = signature?.verifiedSignerFingerprints.orEmpty()
         if (verified.isEmpty()) return SignerCheck(SignerVerdict.UNVERIFIED, known, certs)
         if (certs.any { it.sha256Fingerprint in verified && (it.isAospTestKey || it.isAndroidDebug) })
             return SignerCheck(SignerVerdict.UNVERIFIED, known, certs)
         // Все действующие подписанты должны входить в каталог. Сторонний со-подписант не получает доверия.
-        val match = verified.all { it in known.certSha256 }
-        return SignerCheck(if (match) SignerVerdict.OFFICIAL else SignerVerdict.MISMATCH, known, certs)
+        if (developer != null && verified.all { it in developer.certSha256 })
+            return SignerCheck(SignerVerdict.OFFICIAL, developer, certs)
+        if (verified in repoSets) return SignerCheck(SignerVerdict.VERIFIED_REPOSITORY,
+            TrustedSigner(packageName!!, "сборка F-Droid", verified), certs)
+        return SignerCheck(SignerVerdict.MISMATCH, known, certs)
     }
 
     fun normalize(fp: String): String = fp.lowercase().filter { it.isDigit() || it in 'a'..'f' }

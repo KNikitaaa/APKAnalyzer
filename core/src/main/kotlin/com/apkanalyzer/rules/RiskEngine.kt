@@ -93,7 +93,7 @@ class RiskEngine(
             )
         }.sortedWith(compareByDescending<RuleMatch> { it.effectiveWeight }.thenBy { it.ruleId })
 
-        val ordinaryOfficial = facts.signerCheck.verdict == SignerVerdict.OFFICIAL &&
+        val ordinaryOfficial = facts.signerCheck.verdict.confirmed &&
             matches.all { it.kind == RuleKind.SIGNAL && it.ruleId in TrustPolicy.ordinaryCapabilities }
         val score = combine(matches.map { it.effectiveWeight }).let { if (ordinaryOfficial) minOf(it, 24) else it }
         val categoryScores = matches.groupBy { it.category }
@@ -103,7 +103,7 @@ class RiskEngine(
         val limitations = report.limitations + ruleErrors.map { "Правило $it не выполнено" }
         val (level, reason) = decideLevel(facts, score, matches, report.coverage)
         val explained = if (ordinaryOfficial && level == RiskLevel.Low)
-            "Подлинность подтверждена: подпись APK совпадает с известным сертификатом разработчика. Найдены только обычные возможности приложения."
+            "Происхождение подтверждено: подпись APK совпадает с проверенным эталоном каталога. Найдены только обычные возможности приложения."
         else reason
         return RiskAssessment(level, score, rulesVersion, explained, matches, categoryScores, report.coverage, limitations, facts.signerCheck.verdict)
     }

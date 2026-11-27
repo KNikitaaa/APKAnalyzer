@@ -31,7 +31,7 @@ import com.apkanalyzer.rules.BehaviorCategory.SURVEILLANCE
  * Любое изменение правил или весов обязано менять VERSION — это записывается в отчёт.
  */
 object RuleCatalog {
-    const val VERSION = "2026.11.4"
+    const val VERSION = "2026.11.5"
 
     private fun hit(evidence: List<Evidence>, confidence: Float = 1f): Hit? =
         if (evidence.isEmpty()) null else Hit(evidence, confidence)
@@ -116,7 +116,8 @@ object RuleCatalog {
             // Сильный признак — код ссылается на собственную точку входа из лаунчера. Включение и отключение
             // других компонентов (приёмников, share-целей) — обычная практика.
             val launchers = f.launcherComponents.filter { it.name in f.componentsToggledByApp }
-            val strong = launchers.isNotEmpty() || !f.bytecodeAttributed
+            val switchingIcons = launchers.isNotEmpty() && launchers.all { it.name in f.iconSwitcherLaunchers }
+            val strong = (launchers.isNotEmpty() && !switchingIcons) || !f.bytecodeAttributed
             Hit(
                 f.apiEvidence(usages) + launchers.map { f.componentEvidence(it, "код ссылается на значок запуска") },
                 confidence = if (strong) 1f else 0.4f,
@@ -273,10 +274,10 @@ object RuleCatalog {
 
     val mitigations: List<Mitigation> = listOf(
         Mitigation(
-            "MIT_VERIFIED_DEVELOPER", "Подпись APK проверена и совпадает с известным сертификатом разработчика", 0.25f,
+            "MIT_VERIFIED_DEVELOPER", "Подпись APK проверена и совпадает с доверенным эталоном происхождения", 0.25f,
             appliesTo = { it.id in TrustPolicy.ordinaryCapabilities },
         ) { f ->
-            f.signerCheck.takeIf { it.verdict == SignerVerdict.OFFICIAL }?.let { check ->
+            f.signerCheck.takeIf { it.verdict.confirmed }?.let { check ->
                 Evidence(ApkFacts.SIGNATURE, "${check.signer!!.displayDeveloper}: ${f.report.signature!!.verifiedSignerFingerprints.joinToString()}")
             }
         },
@@ -284,7 +285,7 @@ object RuleCatalog {
             "MIT_ICON_SWITCHER", "У приложения несколько значков на выбор (activity-alias) — компоненты переключаются для смены иконки", 0.3f,
             appliesTo = { it.id in ICON_HIDING_RULES },
         ) { f ->
-            f.launcherComponents.takeIf { it.size >= 2 && it.any { c -> c.type == ComponentType.ACTIVITY_ALIAS } }
+            f.components.filter { it.name in f.iconSwitcherLaunchers }.takeIf { it.size >= 2 }
                 ?.let { list -> Evidence(MANIFEST, "значков запуска: ${list.size} (${list.joinToString { it.name.substringAfterLast('.') }})") }
         },
         Mitigation(

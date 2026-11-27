@@ -19,6 +19,8 @@ internal object BuiltinSigners {
     }
 
     val ALL: Map<String, TrustedSigner> = listOf(
+        // Published in https://github.com/soupslurpr/AppVerifier README; APK verified independently.
+        s("dev.soupslurpr.appverifier", "AppVerifier", emptySet(), "3a04a80b2a88334c747485f0b2151640a38bb3d2d73a8eab81df503e0f0202b2"),
         s("app.accrescent.client", "Accrescent", emptySet(), "067a40c4193aad51ac87f9ddfdebb15e24a1850babfa4821c28c5c25c3fdc071"),
         s("app.grapheneos.apps", "GrapheneOS", emptySet(), "3384c31fce4a7c008a8f7b2652bc48cc4321f1d2c877b18e30a4ed619af12f6b"),
         s("app.organicmaps", "Organic Maps", emptySet(), "9d5a95658fec4ea2fdc1e0a696e369e5b938d2e30a28edff50ae99bda27e8fa3", "b9c7ae79a5a90270df08a132e536b9c666f5bef1f59b304fcecf8687865e4b5b", "e216fc386c327ec88d056026f1dea27be2bc3f9d7ee956e4361c4b64ec459fe9"),

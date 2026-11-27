@@ -42,13 +42,13 @@ object RiskFusion {
                     local.copy(code = RiskCode.ATTENTION, score = maxOf(local.score, 30), reasonRu = reason)
                 rep.malicious == 0 && rep.suspicious == 0 && rep.engines >= 30 &&
                     local.code == RiskCode.ATTENTION && !strongLocal &&
-                    (rep.harmless >= 10 || doc.signerVerdict == SignerVerdict.OFFICIAL) -> {
-                    val official = doc.signerVerdict == SignerVerdict.OFFICIAL
+                    (rep.harmless >= 10 || doc.signerVerdict.confirmed) -> {
+                    val official = doc.signerVerdict.confirmed
                     local.copy(
                         code = RiskCode.LOW,
                         score = if (official) minOf(local.score, 24) else minOf(local.score, 29),
                         reasonRu = if (official)
-                            "Локально: ${local.score}/100; проверена официальная подпись разработчика; VirusTotal: 0 обнаружений из ${rep.engines} ответов. Это снижает риск, но не доказывает безопасность."
+                            "Локально: ${local.score}/100; подпись проверена по доверенному каталогу происхождения; VirusTotal: 0 обнаружений из ${rep.engines} ответов. Это снижает риск, но не доказывает безопасность."
                         else
                             "Локально: ${local.score}/100; VirusTotal: 0 обнаружений, ${rep.harmless} отметок «безопасно» из ${rep.engines} ответов. Возможности приложения остаются в отчёте.",
                     )

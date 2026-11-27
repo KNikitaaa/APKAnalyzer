@@ -111,6 +111,24 @@ class CalibrationTest {
     }
 
     @Test
+    fun disabledAlternativeIconDoesNotProveSpywareOrStealthPersistence() {
+        val launcherFilter = listOf(el("intent-filter", children = listOf(
+            el("action", a("name", "android.intent.action.MAIN")),
+            el("category", a("name", "android.intent.category.LAUNCHER")),
+        )))
+        val aliases = listOf(true, false).mapIndexed { i, enabled ->
+            el("activity-alias", a("name", ".Icon$i"), a("targetActivity", ".MainActivity"),
+                a("enabled", enabled), a("exported", true), children = launcherFilter)
+        }
+        val result = ApkSpec(launcher = false, components = aliases,
+            permissions = listOf("INTERNET", "ACCESS_FINE_LOCATION", "ACCESS_BACKGROUND_LOCATION", "RECEIVE_BOOT_COMPLETED"),
+            code = mapOf("Lcom/example/sample/IconPicker;" to listOf(hideIcon, Insn.ConstString("com.example.sample.Icon0"))),
+        ).assess()
+        assertEquals(0.4f, result.matches.single { it.ruleId == "HIDE_ICON_API" }.confidence, 0.001f)
+        assertTrue(result.matches.none { it.ruleId == "COMBO_SPYWARE" || it.ruleId == "COMBO_STEALTH_PERSISTENCE" })
+    }
+
+    @Test
     fun appWithoutLauncherAccessIsUnaffected() {
         // Компонент-приёмник в манифесте, но код ссылается только на него — не на иконку.
         val r = ApkSpec(
