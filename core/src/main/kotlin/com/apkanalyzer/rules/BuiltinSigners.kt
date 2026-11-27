@@ -47,7 +47,8 @@ internal object BuiltinSigners {
         s("com.google.android.gsf", "Google LLC", emptySet(), "5f2391277b1dbd489000467e4c2fa6af802430080457dce2f618992e9dfb5402", "7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053", "f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83"),
         s("com.google.android.inputmethod.latin", "Google LLC", setOf("Gboard"), "7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053", "f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83"),
         s("com.google.android.markup", "Google LLC", emptySet(), "ba835740b0898dbb0ffdcb00f53f9c90d3194b64c39a5588478f9a1aad79144f"),
-        s("com.google.android.youtube", "Google LLC", setOf("YouTube"), "3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a", "5aad2bee6db95d17e05a08d7d1e64c10a1511879154483916b6ae6c7fd9cb0c6"),
+        // https://www.youtube.com/.well-known/assetlinks.json — проверено 27.11.2026.
+        s("com.google.android.youtube", "Google LLC", setOf("YouTube"), "3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a", "5aad2bee6db95d17e05a08d7d1e64c10a1511879154483916b6ae6c7fd9cb0c6", "7fd2cea30c3a6022eb29419ce8f6f92ce8a4bd35b0cc879ed3cca6cbf5e9992d"),
         s("com.kunzisoft.keepass.free", "Kunzisoft (KeePassDX)", emptySet(), "46d515d5f41572420cef30c07b526bf2c40fc4a113ef191f4f9df9012e091f35", "7d55b8af210381aabf960f07e17cf7857b6d2a642ca2da6bf0bdf1b200362f04"),
         s("com.kunzisoft.keepass.libre", "Kunzisoft (KeePassDX)", emptySet(), "7d55b8af210381aabf960f07e17cf7857b6d2a642ca2da6bf0bdf1b200362f04", "c810aab7efa4d5ad3fc2941fdf5f99b88a3b73f86219715627edb4dabac541a4"),
         s("com.kylecorry.trail_sense", "", emptySet(), "8a0ac474321efd278ee105bf35f67a264b943fc4d03871a01c95717ad524a262", "afa319dce22c6a8fb3e4d852a2c0df6c07cf995dab2f78331e4bc5b5dd48bfaf"),

@@ -7,6 +7,30 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TrustedSignersTest {
+    @Test fun youtubePublishedKeysAreRecognizedOnlyAfterApkVerification() {
+        val raw = ApkSpec().report()
+        val known = RuleParams.DEFAULT.trustedSigners.getValue("com.google.android.youtube")
+        assertEquals(3, known.certSha256.size)
+        for (fp in known.certSha256) {
+            val cert = raw.signature!!.certificates.single().copy(sha256Fingerprint = fp,
+                isAndroidDebug = false, isAospTestKey = false)
+            val unverified = raw.signature!!.copy(certificates = listOf(cert))
+            assertEquals(SignerVerdict.UNVERIFIED, TrustedSigners.check(known.packageName, unverified).verdict)
+            assertEquals(SignerVerdict.OFFICIAL, TrustedSigners.check(known.packageName,
+                unverified.copy(verifiedSignerFingerprints = setOf(fp))).verdict)
+            assertEquals(SignerVerdict.UNKNOWN, TrustedSigners.check("fake.youtube",
+                unverified.copy(verifiedSignerFingerprints = setOf(fp))).verdict)
+        }
+    }
+
+    @Test fun catalogHasWellFormedPackageBoundFingerprints() {
+        for ((pkg, signer) in RuleParams.DEFAULT.trustedSigners) {
+            assertEquals(pkg, signer.packageName)
+            assertTrue(signer.certSha256.isNotEmpty())
+            assertTrue(signer.certSha256.all(TrustedSigners::isFingerprint))
+        }
+    }
+
     @Test fun officialOrdinaryApplicationIsLowOfflineAndReportUsesSameCatalog() {
         val raw = ApkSpec(permissions = listOf("INTERNET", "RECORD_AUDIO", "CAMERA", "ACCESS_FINE_LOCATION")).report()
         val fp = raw.signature!!.certificates.single().sha256Fingerprint

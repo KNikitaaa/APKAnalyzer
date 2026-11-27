@@ -5,6 +5,7 @@ import com.apkanalyzer.analyzer.ApkAnalyzer
 import com.apkanalyzer.domain.model.RiskLevel
 import com.apkanalyzer.rules.RiskEngine
 import com.apkanalyzer.rules.RuleCatalog
+import com.apkanalyzer.rules.SignerVerdict
 import java.io.File
 import java.util.Locale
 
@@ -37,6 +38,7 @@ data class SampleResult(
     val coverage: Float,
     val rejectedReason: String?,
     val topRules: List<String>,
+    val signerVerdict: SignerVerdict = SignerVerdict.UNKNOWN,
 ) {
     val incomplete: Boolean get() = level == null || level is RiskLevel.Insufficient
 }
@@ -129,11 +131,12 @@ data class EvaluationReport(
     }
 
     fun csv(): String = buildString {
-        appendLine("file,truth,level,score,coverage,rejected,top_rules")
+        appendLine("file,truth,level,score,coverage,rejected,top_rules,signer_verdict")
         for (r in results) {
             appendLine(listOf(
                 r.name, r.truth.name.lowercase(), r.level?.labelEn ?: "", r.score.toString(),
                 "%.2f".format(Locale.ROOT, r.coverage), r.rejectedReason.orEmpty(), r.topRules.joinToString(" "),
+                r.signerVerdict.name,
             ).joinToString(",") { csvCell(it) })
         }
     }
@@ -152,7 +155,7 @@ class Evaluator(
                 is AnalysisOutcome.Rejected -> SampleResult(s.file.name, s.truth, null, 0, 0f, outcome.reason, emptyList())
                 is AnalysisOutcome.Completed -> {
                     val a = engine.assess(outcome.report)
-                    SampleResult(s.file.name, s.truth, a.level, a.score, a.coverage, null, a.triggeredRuleIds.take(5))
+                    SampleResult(s.file.name, s.truth, a.level, a.score, a.coverage, null, a.triggeredRuleIds.take(5), a.signerVerdict)
                 }
             }
             onEach(result)

@@ -1,0 +1,42 @@
+[
+  {
+    "repository": "beemdevelopment/Aegis",
+    "tag": "v3.4.3",
+    "file": "aegis-v3.4.3.apk",
+    "url": "https://github.com/beemdevelopment/Aegis/releases/download/v3.4.3/aegis-v3.4.3.apk",
+    "sha256": "fa091c91912c0d56ec3553394fac4158f9a9d178e93bcbb35419601d788cb528",
+    "size": 6881897
+  },
+  {
+    "repository": "soupslurpr/AppVerifier",
+    "tag": "13",
+    "file": "AppVerifier-13.apk",
+    "url": "https://github.com/soupslurpr/AppVerifier/releases/download/13/AppVerifier-13.apk",
+    "sha256": "e1b8c7d477fbd873bd46afcc8c2067b6cefb897532a1e81ccc41a40a2a4c4ad0",
+    "size": 2512030
+  },
+  {
+    "repository": "ImranR98/Obtainium",
+    "tag": "v1.7.5",
+    "file": "app-armeabi-v7a-fdroid-release.apk",
+    "url": "https://github.com/ImranR98/Obtainium/releases/download/v1.7.5/app-armeabi-v7a-fdroid-release.apk",
+    "sha256": "bc9bd0908ed71b64004e59de620056feb21940dd1cd3e550cc98fbae19b98a07",
+    "size": 30333624
+  },
+  {
+    "tag": "v0.29.3",
+    "size": 16980865,
+    "sha256": "0ab2b9b5103bd3173cb4540f9a2fe660d93a44ac17254e7d13b26d1d8f012192",
+    "repository": "TeamNewPipe/NewPipe",
+    "url": "https://github.com/TeamNewPipe/NewPipe/releases/download/v0.29.3/NewPipe_v0.29.3.apk",
+    "file": "NewPipe_v0.29.3.apk"
+  },
+  {
+    "tag": "v2026.11.1-bwpm",
+    "size": 98233523,
+    "sha256": "9f4e2dc177af3a6dd1ec45aea49eb2aa5929bca5ab7f0b3d33b3db8d5790c2b4",
+    "repository": "bitwarden/android",
+    "url": "https://github.com/bitwarden/android/releases/download/v2026.11.1-bwpm/com.x8bit.bitwarden-fdroid.apk",
+    "file": "com.x8bit.bitwarden-fdroid.apk"
+  }
+]
