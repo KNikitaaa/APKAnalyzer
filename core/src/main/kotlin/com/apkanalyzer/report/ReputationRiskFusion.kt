@@ -24,6 +24,7 @@ object RiskFusion {
     fun recalculate(doc: ReportDocument, nowMs: Long = System.currentTimeMillis()): ReportDocument {
         val local = doc.localRisk ?: doc.risk
         var risk = local
+        val decisions = mutableListOf<SourceDecision>()
         val rep = doc.reputation?.takeIf { it.fileSha256 == doc.file.sha256 && it.status == ReputationStatus.FOUND }
         val age = rep?.lastAnalysisMs?.let { nowMs - it }
         val fresh = age != null && age in -CLOCK_SKEW_MS..MAX_AGE_MS &&
@@ -52,11 +53,28 @@ object RiskFusion {
                             "Локально: ${local.score}/100; VirusTotal: 0 обнаружений, ${rep.harmless} отметок «безопасно» из ${rep.engines} ответов. Возможности приложения остаются в отчёте.",
                     )
                 }
+                rep.malicious == 0 && rep.suspicious == 0 && rep.engines >= 30 &&
+                    local.code == RiskCode.ATTENTION && !strongLocal ->
+                    local.copy(score = maxOf(30, local.score - 15), reasonRu =
+                        "Локально: ${local.score}/100. VirusTotal: 0 обнаружений из ${rep.engines} ответов; балл снижен, но подлинность разработчика не подтверждена.")
                 else -> local
             }
         }
+        doc.reputation?.let { supplied ->
+            decisions += SourceDecision("VirusTotal", risk != local, when {
+                supplied.fileSha256 != doc.file.sha256 -> "Ответ относится к другому файлу и не учитывается."
+                supplied.status != ReputationStatus.FOUND -> "Хеш неизвестен сервису; это не отрицательный результат проверки."
+                !fresh -> "Нет актуального времени сканирования либо ответ старше 180 дней."
+                risk != local -> risk.reasonRu
+                local.code == RiskCode.INSUFFICIENT -> "Локальный анализ неполон; отсутствие обнаружений не восполняет данные."
+                strongLocal -> "Сохранены существенные локальные признаки или сомнения в подписи."
+                local.code == RiskCode.HIGH -> "Чистый внешний ответ не отменяет высокий локальный риск."
+                else -> "Ответ получен, но оснований для изменения локальной оценки недостаточно."
+            })
+        }
 
         val review = doc.aiExplanation?.riskReview
+        val beforeAi = risk
         val validRules = doc.findings.map { it.ruleId }.toSet()
         if (review != null && review.confidence == "high" && review.ruleIds.isNotEmpty() &&
             review.ruleIds.all { it in validRules } && !strongLocal) {
@@ -77,11 +95,25 @@ object RiskFusion {
                 else -> risk
             }
         }
+        doc.aiExplanation?.let {
+            decisions += SourceDecision("AI", risk != beforeAi, when {
+                risk != beforeAi -> review!!.reasonRu
+                review == null -> "Модель не вернула проверяемую рекомендацию по оценке."
+                review.confidence != "high" -> "Уверенность модели недостаточна для поправки."
+                review.ruleIds.isEmpty() || review.ruleIds.any { it !in validRules } -> "Рекомендация не подтверждена известными находками."
+                strongLocal -> "Рекомендация модели не отменяет существенные локальные признаки."
+                risk.code == RiskCode.INSUFFICIENT -> "Модель не восполняет неполный локальный анализ."
+                rep != null && fresh && (rep.malicious > 0 || rep.suspicious > 0) && review.direction == "lower" ->
+                    "Снижение по мнению модели заблокировано обнаружениями VirusTotal."
+                else -> "Рекомендация рассмотрена; условия для изменения оценки не выполнены."
+            })
+        }
         return doc.copy(
             schemaVersion = ReportDocument.SCHEMA_VERSION,
             localRisk = local,
             risk = risk,
             recommendations = Recommendations.forReport(risk, doc.findings),
+            sourceDecisions = decisions,
         )
     }
 }

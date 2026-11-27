@@ -32,15 +32,19 @@ data class ReportDocument(
     val localRisk: ReportRisk? = null,
     /** Результат криптографической проверки сертификата по встроенному каталогу. */
     val signerVerdict: SignerVerdict = SignerVerdict.UNKNOWN,
+    /** Почему каждый внешний источник повлиял или не повлиял на итог. */
+    val sourceDecisions: List<SourceDecision> = emptyList(),
 ) {
     /** Название для заголовков: имя приложения из ресурсов, иначе пакет, иначе имя файла. */
     val title: String get() = app?.label?.takeIf { !it.startsWith("@") } ?: app?.packageName ?: file.name
 
     companion object {
-        /** v5 — проверенная подпись и структурированная рекомендация AI. Старые отчёты читаются. */
-        const val SCHEMA_VERSION = 5
+        /** v5 — подпись и рекомендация AI; v6 — решения по внешним источникам. Старые отчёты читаются. */
+        const val SCHEMA_VERSION = 6
     }
 }
+
+data class SourceDecision(val source: String, val applied: Boolean, val reasonRu: String)
 
 data class ReportFile(val name: String, val sizeBytes: Long, val sha256: String)
 

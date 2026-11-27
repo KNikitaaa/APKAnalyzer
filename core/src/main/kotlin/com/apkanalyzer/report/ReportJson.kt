@@ -42,6 +42,9 @@ object ReportJson {
         .put("risk", riskToJson(d.risk))
         .put("localRisk", d.localRisk?.let(::riskToJson))
         .put("signerVerdict", d.signerVerdict.name)
+        .put("sourceDecisions", JsonValue.Arr(d.sourceDecisions.map {
+            JsonValue.Obj().put("source", it.source).put("applied", it.applied).put("reason", it.reasonRu)
+        }))
         .put("findings", JsonValue.Arr(d.findings.map { f ->
             JsonValue.Obj().put("ruleId", f.ruleId).put("title", f.titleRu).put("description", f.descriptionRu)
                 .put("category", f.categoryRu).put("combination", f.combination).put("baseWeight", f.baseWeight)
@@ -164,6 +167,9 @@ object ReportJson {
             },
             risk = riskFromJson(risk),
             localRisk = r.obj("localRisk")?.let(::riskFromJson),
+            sourceDecisions = r.arr("sourceDecisions").map {
+                SourceDecision(it.str("source").orEmpty(), it.bool("applied") ?: false, it.str("reason").orEmpty())
+            },
             signerVerdict = com.apkanalyzer.rules.SignerVerdict.entries.firstOrNull { it.name == r.str("signerVerdict") }
                 ?: com.apkanalyzer.rules.SignerVerdict.UNKNOWN,
             findings = r.arr("findings").map { f ->

@@ -78,6 +78,13 @@ class PdfReportRenderer {
                 report.limitations.forEach { text("• $it", body) }
             }
 
+            if (report.sourceDecisions.isNotEmpty()) {
+                heading("Уточнение оценки источниками")
+                report.localRisk?.let { text("Исходная локальная оценка: ${it.labelRu}, ${it.score}/100.", body) }
+                report.sourceDecisions.forEach { decision ->
+                    text("${decision.source}: " + (if (decision.applied) "учтено. " else "без поправки. ") + decision.reasonRu, body)
+                }
+            }
             report.reputation?.let { rep ->
                 heading("Репутация по SHA-256 (${rep.provider})")
                 text(rep.verdict.labelRu, paint(11f, bold = true))
@@ -91,7 +98,7 @@ class PdfReportRenderer {
 
             report.aiExplanation?.let { ai ->
                 heading("Объяснение AI (${ai.provider}, ${ai.model})")
-                text("Текст сгенерирован языковой моделью по фактам локального анализа и не влияет на оценку риска.", small)
+                text("Текст сгенерирован языковой моделью. Структурированная рекомендация может ограниченно уточнить оценку.", small)
                 ai.summary?.let { text(it, body) }
                 if (ai.scenarios.isNotEmpty()) {
                     text("Предполагаемое поведение", paint(11f, bold = true))

@@ -147,7 +147,7 @@
     <string name="ai_running">Запрос к %1$s… Обычно это занимает до минуты.</string>
     <string name="ai_needs_setup">Сначала добавьте AI-профиль: провайдер, модель и ваш API-ключ.</string>
     <string name="ai_open_settings">Открыть настройки AI</string>
-    <string name="ai_badge">Сгенерировано моделью · %1$s · %2$s · не влияет на оценку</string>
+    <string name="ai_badge">Сгенерировано моделью · %1$s · %2$s</string>
     <string name="ai_scenarios">Предполагаемое поведение</string>
     <string name="ai_based_on">На основе: %1$s</string>
     <string name="ai_uncertainty">Неопределённость: %1$s</string>

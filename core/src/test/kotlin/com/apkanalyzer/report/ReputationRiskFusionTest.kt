@@ -43,6 +43,39 @@ class ReputationRiskFusionTest {
         assertEquals(RiskCode.ATTENTION, result.risk.code)
     }
 
+    @Test fun zeroDetectionsWithoutKnownSignerModeratelyReduceScoreAndExplainWhy() {
+        val local = base.copy(risk = ReportRisk(RiskCode.ATTENTION, 55, "Сомнения", 1f), findings = emptyList())
+        val result = RiskFusion.withReputation(local, rep())
+        assertEquals(40, result.risk.score)
+        assertEquals(RiskCode.ATTENTION, result.risk.code)
+        assertTrue(result.sourceDecisions.single().applied)
+        assertEquals(result, ReportJson.decode(ReportJson.encode(result)))
+    }
+
+    @Test fun cachedResultExpiresAgainstCurrentTimeAndExplainsNonApplication() {
+        val local = base.copy(risk = ReportRisk(RiskCode.ATTENTION, 55, "Сомнения", 1f), findings = emptyList())
+        val cached = RiskFusion.withReputation(local, rep(harmless = 20))
+        val expired = RiskFusion.recalculate(cached, now + 181L * 86_400_000)
+        assertEquals(local.risk, expired.risk)
+        assertTrue(!expired.sourceDecisions.single().applied)
+        assertTrue(expired.sourceDecisions.single().reasonRu.contains("180"))
+    }
+
+    @Test fun cleanVtAndAiCannotFillMissingLocalDataOrAccumulateAdjustments() {
+        val finding = ReportFinding("CAMERA", "Камера", "", "", false, 10, 1f, 10f, emptyList(), emptyList())
+        val ai = ReportAi("test", "model", now, emptyMap(), riskReview = AiRiskReview("lower", "high", listOf("CAMERA"), "Контекст"))
+        val incomplete = base.copy(risk = ReportRisk(RiskCode.INSUFFICIENT, 55, "Нет кода", 0.4f), findings = listOf(finding))
+        val checked = RiskFusion.withAi(RiskFusion.withReputation(incomplete, rep(harmless = 20)), ai)
+        assertEquals(incomplete.risk, checked.risk)
+        assertTrue(checked.sourceDecisions.none { it.applied })
+        val attention = incomplete.copy(risk = incomplete.risk.copy(code = RiskCode.ATTENTION, coverage = 1f))
+        val first = RiskFusion.withAi(attention, ai)
+        assertEquals(first, RiskFusion.withAi(first, ai))
+        val detections = RiskFusion.withAi(RiskFusion.withReputation(attention, rep(malicious = 2)), ai)
+        assertTrue(!detections.sourceDecisions.last().applied)
+        assertEquals(55, detections.risk.score)
+    }
+
     @Test fun cleanReportOnlyDowngradesWeakAttention() {
         val attention = base.copy(risk = ReportRisk(RiskCode.ATTENTION, 55, "Локальные возможности", 1f))
         val clean = rep(harmless = 20, undetected = 40)

@@ -122,6 +122,10 @@ fun RiskCard(doc: ReportDocument) {
                 SignerVerdict.UNVERIFIED -> "Приложение есть в каталоге, но его подлинность не подтверждена проверкой подписи."
                 SignerVerdict.UNKNOWN -> "Разработчик не подтверждён: в каталоге нет эталона для этого пакета."
             }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            doc.sourceDecisions.forEach { decision ->
+                Text("${decision.source}: " + (if (decision.applied) "учтено. " else "без поправки. ") + decision.reasonRu,
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
     }
 }

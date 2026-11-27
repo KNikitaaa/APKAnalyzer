@@ -85,6 +85,10 @@ object SarifExporter {
                 .apply {
                     doc.app?.packageName?.let { put("packageName", it) }
                     doc.localRisk?.let { put("localRiskLevel", it.code.name).put("localRiskScore", it.score) }
+                    put("signerVerdict", doc.signerVerdict.name)
+                    put("sourceDecisions", JsonValue.Arr(doc.sourceDecisions.map {
+                        JsonValue.Obj().put("source", it.source).put("applied", it.applied)
+                    }))
                     doc.reputation?.let { put("reputationProvider", it.provider).put("reputationMalicious", it.malicious).put("reputationSuspicious", it.suspicious) }
                 })
 
