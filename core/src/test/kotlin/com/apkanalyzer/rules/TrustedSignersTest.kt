@@ -31,6 +31,31 @@ class TrustedSignersTest {
         }
     }
 
+    @Test fun publicTestKeyNeverConfirmsDeveloperEvenWhenCatalogContainsIt() {
+        val raw = ApkSpec().report()
+        val signature = raw.signature!!
+        val fp = signature.certificates.single().sha256Fingerprint
+        val pkg = raw.manifest!!.packageName
+        val catalog = mapOf(pkg to TrustedSigner(pkg, "Test", setOf(fp)))
+        for (debug in listOf(false, true)) {
+            val publicKey = signature.copy(verifiedSignerFingerprints = setOf(fp), certificates = signature.certificates.map {
+                it.copy(isAospTestKey = !debug, isAndroidDebug = debug)
+            })
+            assertEquals(SignerVerdict.UNVERIFIED, TrustedSigners.check(pkg, publicKey, catalog).verdict)
+        }
+    }
+
+    @Test fun officialSignatureCannotReplaceMissingCodeAnalysis() {
+        val raw = ApkSpec().report()
+        val fp = raw.signature!!.certificates.single().sha256Fingerprint
+        val pkg = raw.manifest!!.packageName
+        val known = raw.copy(code = null, signature = raw.signature!!.copy(verifiedSignerFingerprints = setOf(fp)))
+        val assessment = RiskEngine(params = RuleParams.DEFAULT.copy(trustedSigners = mapOf(
+            pkg to TrustedSigner(pkg, "Test", setOf(fp))))).assess(known)
+        assertEquals(SignerVerdict.OFFICIAL, assessment.signerVerdict)
+        assertEquals(com.apkanalyzer.domain.model.RiskLevel.Insufficient, assessment.level)
+    }
+
     @Test fun officialOrdinaryApplicationIsLowOfflineAndReportUsesSameCatalog() {
         val raw = ApkSpec(permissions = listOf("INTERNET", "RECORD_AUDIO", "CAMERA", "ACCESS_FINE_LOCATION")).report()
         val fp = raw.signature!!.certificates.single().sha256Fingerprint

@@ -1,0 +1,2 @@
+file,truth,level,score,coverage,rejected,top_rules,signer_verdict
+emulator-youtube.apk,benign,Needs Attention,55,1.00,,AOSP_TEST_KEY SCREEN_CAPTURE DYNAMIC_CODE INSTALL_PACKAGES OVERLAY_WINDOWS,UNVERIFIED

@@ -55,6 +55,8 @@ class PdfReportRenderer {
             space(10f)
 
             riskBlock(report)
+            heading("Подлинность приложения")
+            text(report.identityReasonRu, body)
 
             if (report.recommendations.isNotEmpty()) {
                 heading("Что делать")

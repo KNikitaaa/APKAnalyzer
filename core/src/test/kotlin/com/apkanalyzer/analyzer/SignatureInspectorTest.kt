@@ -16,6 +16,22 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SignatureInspectorTest {
+    @Test fun everySplitMustVerifyBeforeBundleReceivesSignerTrust() {
+        val bytes = resource("verified-clean.apk")
+        val base = tempApk(bytes)
+        val validSplit = tempApk(bytes)
+        val valid = (ApkAnalyzer().analyze(base, splits = listOf(validSplit)) as AnalysisOutcome.Completed).report
+        assertTrue(valid.signature!!.verifiedSignerFingerprints.isNotEmpty())
+        val changed = bytes.clone()
+        // Меняем timestamp локального заголовка: APK по-прежнему разбирается,
+        // но целостность v2-подписи нарушена без удаления сертификата.
+        changed[10] = (changed[10].toInt() xor 1).toByte()
+        val badSplit = tempApk(changed)
+        val invalid = (ApkAnalyzer().analyze(base, splits = listOf(badSplit)) as AnalysisOutcome.Completed).report
+        assertTrue(invalid.signature!!.verifiedSignerFingerprints.isEmpty())
+        assertTrue(invalid.signature!!.warnings.any { it.contains("не совпадают") })
+    }
+
 
     private fun inspect(bytes: ByteArray) = SafeApkArchive.open(tempApk(bytes)).use { SignatureInspector().inspect(it) }
 

@@ -46,7 +46,6 @@ import com.apkanalyzer.R
 import com.apkanalyzer.domain.model.RiskLevel
 import com.apkanalyzer.report.ReportDocument
 import com.apkanalyzer.report.ReportFinding
-import com.apkanalyzer.rules.SignerVerdict
 import com.apkanalyzer.ui.components.AppCard
 import com.apkanalyzer.ui.components.ScoreDial
 import com.apkanalyzer.ui.components.SectionTitle
@@ -116,12 +115,7 @@ fun RiskCard(doc: ReportDocument) {
                 Text("Локальная оценка: ${local.labelRu}, ${local.score}/100. Итог уточнён выбранными источниками.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Text(when (doc.signerVerdict) {
-                SignerVerdict.OFFICIAL -> "Подлинность подтверждена: подпись APK проверена и совпадает с сертификатом разработчика из каталога."
-                SignerVerdict.MISMATCH -> "Подпись отличается от известных сертификатов этого приложения. Это может быть другая сборка или модификация; официальный источник не подтверждён."
-                SignerVerdict.UNVERIFIED -> "Приложение есть в каталоге, но его подлинность не подтверждена проверкой подписи."
-                SignerVerdict.UNKNOWN -> "Разработчик не подтверждён: в каталоге нет эталона для этого пакета."
-            }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(doc.identityReasonRu, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             doc.sourceDecisions.forEach { decision ->
                 Text("${decision.source}: " + (if (decision.applied) "учтено. " else "без поправки. ") + decision.reasonRu,
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

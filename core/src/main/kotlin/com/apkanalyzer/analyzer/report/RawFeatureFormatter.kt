@@ -113,6 +113,9 @@ object RawFeatureFormatter {
 
         report.signature?.let { s ->
             val items = mutableListOf(
+                FeatureItem("Криптографическая проверка APK", if (s.verifiedSignerFingerprints.isNotEmpty())
+                    "подпись содержимого проверена" else "подпись содержимого не подтверждена",
+                    if (s.verifiedSignerFingerprints.isNotEmpty()) FeatureEmphasis.NORMAL else FeatureEmphasis.NOTICE),
                 FeatureItem("Схемы подписи", s.schemes.joinToString { it.label }.ifEmpty { "нет подписи" },
                     if (s.schemes.isEmpty()) FeatureEmphasis.WARNING else FeatureEmphasis.NORMAL),
             )
