@@ -7,15 +7,17 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.apkanalyzer.ai.AiFacts
 import com.apkanalyzer.ai.AiProfileConfig
+import com.apkanalyzer.ai.AiFactsBuilder
 import com.apkanalyzer.di.AppContainer
 import com.apkanalyzer.report.ReportDocument
-import com.apkanalyzer.report.RiskFusion
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 
 sealed interface AiUiState {
     data object Idle : AiUiState
@@ -38,7 +40,8 @@ sealed interface AiUiState {
  * Получение AI-объяснения для отчёта. Ничего не отправляется без явного согласия: при первом запросе
  * (и всегда, если включён предпросмотр) пользователь видит точный JSON и адрес назначения.
  */
-class AiExplainViewModel(private val c: AppContainer) : ViewModel() {
+class AiExplainViewModel(private val workflow: AiWorkflow) : ViewModel() {
+    constructor(c: AppContainer) : this(AppAiWorkflow(c))
 
     private val _state = MutableStateFlow<AiUiState>(AiUiState.Idle)
     val state: StateFlow<AiUiState> = _state.asStateFlow()
@@ -54,18 +57,26 @@ class AiExplainViewModel(private val c: AppContainer) : ViewModel() {
         if (job?.isActive == true) return
         this.historyId = historyId
         job = viewModelScope.launch {
-            val s = c.settings.current()
-            val profile = s.activeProfile
-            if (profile == null || profile.modelId.isNullOrBlank() || !c.ai.hasKey(profile)) {
-                _state.value = AiUiState.NeedsSetup
-                return@launch
-            }
-            val facts = c.ai.facts(doc, s.privacy)
-            if (!s.aiConsentGiven || s.alwaysPreview) {
-                _state.value = AiUiState.Preview(profile, facts, firstTime = !s.aiConsentGiven,
-                    reportSha256 = doc.file.sha256, reportGeneratedAtMs = doc.generatedAtMs)
-            } else {
-                send(doc, profile, facts)
+            try {
+                val s = workflow.settings()
+                currentCoroutineContext().ensureActive()
+                val profile = s.activeProfile
+                if (profile == null || profile.modelId.isNullOrBlank() || !workflow.hasKey(profile)) {
+                    _state.value = AiUiState.NeedsSetup
+                    return@launch
+                }
+                val facts = AiFactsBuilder.build(doc, s.privacy)
+                if (!s.aiConsentGiven || s.alwaysPreview) {
+                    _state.value = AiUiState.Preview(profile, facts, firstTime = !s.aiConsentGiven,
+                        reportSha256 = doc.file.sha256, reportGeneratedAtMs = doc.generatedAtMs)
+                } else {
+                    send(doc, profile, facts)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                currentCoroutineContext().ensureActive()
+                _state.value = AiUiState.Failed(e.message ?: e.javaClass.simpleName)
             }
         }
     }
@@ -75,9 +86,16 @@ class AiExplainViewModel(private val c: AppContainer) : ViewModel() {
         if (_state.value != preview || preview.reportSha256 != doc.file.sha256 ||
             preview.reportGeneratedAtMs != doc.generatedAtMs) return
         job = viewModelScope.launch {
-            c.settings.setConsent(true)
-            if (dontPreviewAgain) c.settings.setAlwaysPreview(false)
-            send(doc, preview.profile, preview.facts)
+            try {
+                workflow.consent(dontPreviewAgain)
+                currentCoroutineContext().ensureActive()
+                send(doc, preview.profile, preview.facts)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                currentCoroutineContext().ensureActive()
+                _state.value = AiUiState.Failed(e.message ?: e.javaClass.simpleName)
+            }
         }
     }
 
@@ -93,18 +111,20 @@ class AiExplainViewModel(private val c: AppContainer) : ViewModel() {
     private suspend fun send(doc: ReportDocument, profile: AiProfileConfig, facts: AiFacts) {
         _state.value = AiUiState.Running(profile.providerType.displayName)
         try {
-            val ai = c.ai.explain(profile, facts)
+            val ai = workflow.explain(profile, facts)
+            currentCoroutineContext().ensureActive()
             if (ai.isEmpty) {
                 _state.value = AiUiState.Failed(ai.errors.values.firstOrNull() ?: "Модель не вернула пригодного ответа")
                 return
             }
-            val newDoc = c.history.transform(historyId, doc) { RiskFusion.withAi(it, ai) }
+            val newDoc = workflow.save(historyId, doc, ai)
+            currentCoroutineContext().ensureActive()
             _updated.value = newDoc
             _state.value = if (ai.errors.isEmpty()) AiUiState.Idle else AiUiState.Failed("Часть запросов не удалась: " + ai.errors.values.first())
         } catch (e: CancellationException) {
-            _state.value = AiUiState.Idle
             throw e
         } catch (e: Exception) {
+            currentCoroutineContext().ensureActive()
             _state.value = AiUiState.Failed(e.message ?: e.javaClass.simpleName)
         }
     }
