@@ -1,0 +1,15 @@
+{
+  "sourceCommit": "8064832",
+  "rulesVersion": "2026.11.7",
+  "analyzerVersion": "0.3.1",
+  "analyzerJarSha256": "d6053e2f3a38675855d3da3f4ed00f6c5b79bdd2c77b52e11e2f4e7d855e152e",
+  "count": 19,
+  "firstRun": {
+    "high": 1,
+    "attention": 4,
+    "low": 14,
+    "incomplete": 0
+  },
+  "status": "First holdout observed; future changes based on these results are calibration, not independent holdout",
+  "notes": "Dataset and analyzer jar hash published in 8064832 before first evaluation; no VT/AI calls"
+}
