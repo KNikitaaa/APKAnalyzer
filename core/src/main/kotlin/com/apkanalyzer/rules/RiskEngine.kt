@@ -18,6 +18,7 @@ data class RiskAssessment(
     val categoryScores: Map<BehaviorCategory, Int>,
     val coverage: Float,
     val limitations: List<String>,
+    val signerVerdict: SignerVerdict = SignerVerdict.UNKNOWN,
 ) {
     val topReasons: List<RuleMatch> get() = matches.take(5)
     val triggeredRuleIds: List<String> get() = matches.map { it.ruleId }
@@ -92,14 +93,19 @@ class RiskEngine(
             )
         }.sortedWith(compareByDescending<RuleMatch> { it.effectiveWeight }.thenBy { it.ruleId })
 
-        val score = combine(matches.map { it.effectiveWeight })
+        val ordinaryOfficial = facts.signerCheck.verdict == SignerVerdict.OFFICIAL &&
+            matches.all { it.kind == RuleKind.SIGNAL && it.ruleId in TrustPolicy.ordinaryCapabilities }
+        val score = combine(matches.map { it.effectiveWeight }).let { if (ordinaryOfficial) minOf(it, 24) else it }
         val categoryScores = matches.groupBy { it.category }
             .mapValues { (_, list) -> combine(list.map { it.effectiveWeight }) }
             .toSortedMap(compareBy { it.ordinal })
 
         val limitations = report.limitations + ruleErrors.map { "Правило $it не выполнено" }
         val (level, reason) = decideLevel(facts, score, matches, report.coverage)
-        return RiskAssessment(level, score, rulesVersion, reason, matches, categoryScores, report.coverage, limitations)
+        val explained = if (ordinaryOfficial && level == RiskLevel.Low)
+            "Подлинность подтверждена: подпись APK совпадает с известным сертификатом разработчика. Найдены только обычные возможности приложения."
+        else reason
+        return RiskAssessment(level, score, rulesVersion, explained, matches, categoryScores, report.coverage, limitations, facts.signerCheck.verdict)
     }
 
     private fun decideLevel(facts: ApkFacts, score: Int, matches: List<RuleMatch>, coverage: Float): Pair<RiskLevel, String> {

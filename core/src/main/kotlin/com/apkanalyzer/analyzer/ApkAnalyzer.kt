@@ -164,7 +164,32 @@ class ApkAnalyzer(
             step(AnalysisStage.SIGNATURE)
             val signature: SignatureInfo? = runStage(stages, AnalysisStage.SIGNATURE) {
                 val s = SignatureInspector(limits).inspect(zip, container?.base?.file ?: file)
-                s to s.warnings.firstOrNull()
+                val splitProblems = mutableListOf<String>()
+                for ((splitFile, name) in allSplits) {
+                    cancel.throwIfCancelled()
+                    try {
+                        val splitZip = splitArchives.firstOrNull { it.prefix == "$name!" }?.zip
+                            ?: throw MalformedApkException("часть недоступна")
+                        val signed = SignatureInspector(limits).inspect(splitZip, splitFile)
+                        val entry = splitZip.find("AndroidManifest.xml")
+                            ?: throw MalformedApkException("нет манифеста")
+                        val splitManifest = ManifestParser(limits).parse(splitZip.read(entry, limits.maxManifestBytes))
+                        if (signed.verifiedSignerFingerprints.isEmpty() ||
+                            signed.verifiedSignerFingerprints != s.verifiedSignerFingerprints ||
+                            splitManifest.packageName != manifest?.packageName ||
+                            splitManifest.versionCode != manifest.versionCode) {
+                            splitProblems += "$name: подпись, пакет или версия не совпадают с основным APK"
+                        }
+                    } catch (e: AnalysisCancelledException) {
+                        throw e
+                    } catch (e: Exception) {
+                        splitProblems += "$name: проверка подлинности части не выполнена (${e.javaClass.simpleName})"
+                    }
+                }
+                val checked = if (splitProblems.isEmpty()) s else s.copy(
+                    verifiedSignerFingerprints = emptySet(), warnings = s.warnings + splitProblems,
+                )
+                checked to checked.warnings.firstOrNull()
             }
 
             // 6. Содержимое архива

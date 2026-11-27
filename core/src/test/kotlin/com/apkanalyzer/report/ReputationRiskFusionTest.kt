@@ -10,7 +10,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ReputationRiskFusionTest {
-    private val now = 1_800_000_000_000L
+    private val now = System.currentTimeMillis()
     private val base by lazy {
         val report = ApkSpec().report()
         ReportBuilder.build(report, com.apkanalyzer.rules.RiskEngine().assess(report), "0.6.0")

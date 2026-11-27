@@ -155,11 +155,16 @@ class RulePackTest {
     }
 
     @Test
-    fun shippedExamplePackIsSignedByTrustedKey() {
+    fun shippedExamplePackForPreviousCatalogRequiresMigration() {
         val text = javaClass.getResource("/rulepacks/example.rulepack")!!.readText()
-        val p = RulePackVerifier().verify(text)
-        assertEquals("2026.11.3", p.version)
-        assertTrue("trycloudflare.com" in p.toParams().dynamicDns)
+        // Подпись проверяется раньше совместимости. Старый пример нельзя молча
+        // применять к новой семантике scoring или переподписывать другим ключом.
+        try {
+            RulePackVerifier().verify(text)
+            fail("старый каталог принят")
+        } catch (e: RulePackException) {
+            assertTrue(e.message.orEmpty().contains("рассчитан на набор правил"))
+        }
     }
 
     private fun expectRejected(text: String, fragment: String) {

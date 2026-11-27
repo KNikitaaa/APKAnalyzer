@@ -116,10 +116,12 @@ fun RiskCard(doc: ReportDocument) {
                 Text("Локальная оценка: ${local.labelRu}, ${local.score}/100. Итог уточнён выбранными источниками.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (doc.signerVerdict == SignerVerdict.OFFICIAL) {
-                Text("Подпись APK проверена и совпадает с сертификатом разработчика из каталога.",
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+            Text(when (doc.signerVerdict) {
+                SignerVerdict.OFFICIAL -> "Подлинность подтверждена: подпись APK проверена и совпадает с сертификатом разработчика из каталога."
+                SignerVerdict.MISMATCH -> "Подпись отличается от известных сертификатов этого приложения. Это может быть другая сборка или модификация; официальный источник не подтверждён."
+                SignerVerdict.UNVERIFIED -> "Приложение есть в каталоге, но его подлинность не подтверждена проверкой подписи."
+                SignerVerdict.UNKNOWN -> "Разработчик не подтверждён: в каталоге нет эталона для этого пакета."
+            }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

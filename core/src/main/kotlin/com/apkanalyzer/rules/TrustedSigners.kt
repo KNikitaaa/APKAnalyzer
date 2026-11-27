@@ -44,6 +44,8 @@ object TrustedSigners {
         val known = packageName?.let { catalog[it] } ?: return SignerCheck(SignerVerdict.UNKNOWN, null, certs)
         val verified = signature?.verifiedSignerFingerprints.orEmpty()
         if (verified.isEmpty()) return SignerCheck(SignerVerdict.UNVERIFIED, known, certs)
+        if (certs.any { it.sha256Fingerprint in verified && (it.isAospTestKey || it.isAndroidDebug) })
+            return SignerCheck(SignerVerdict.UNVERIFIED, known, certs)
         // Все действующие подписанты должны входить в каталог. Сторонний со-подписант не получает доверия.
         val match = verified.all { it in known.certSha256 }
         return SignerCheck(if (match) SignerVerdict.OFFICIAL else SignerVerdict.MISMATCH, known, certs)

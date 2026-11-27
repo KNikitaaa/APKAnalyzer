@@ -56,7 +56,8 @@ class SplitContainerTest {
         assertEquals(listOf("base.apk", "split_feature.apk"), r.splits.map { it.name })
         assertEquals(sha(base), r.splits.first().sha256)
         assertTrue(r.code!!.apiUsages.any { it.api.category == ApiCategory.SMS })
-        assertEquals(1f, r.coverage, 0.001f)
+        assertTrue(r.coverage < 1f) // Синтетические части не имеют проверяемой подписи.
+        assertTrue(r.signature!!.verifiedSignerFingerprints.isEmpty())
         val file = com.apkanalyzer.analyzer.report.RawFeatureFormatter.format(r).first { it.id == "file" }
         assertTrue(file.items.any { it.title == "Формат" && it.value!!.contains("APKS") })
     }

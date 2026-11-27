@@ -60,7 +60,8 @@ class SplitApkTest {
         assertTrue(r.contents!!.dexFiles.contains("split_feature.apk!classes.dex"))
         val domain = r.indicators.single { it.type == IndicatorType.DOMAIN && it.value == "split-gate.xyz" }
         assertEquals("split_feature.apk!classes.dex", domain.source)
-        assertEquals(1f, r.coverage, 0.001f)
+        assertTrue(r.coverage < 1f) // Синтетические части не имеют проверяемой подписи.
+        assertTrue(r.signature!!.verifiedSignerFingerprints.isEmpty())
     }
 
     @Test

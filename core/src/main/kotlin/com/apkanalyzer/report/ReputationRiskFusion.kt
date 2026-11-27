@@ -21,12 +21,13 @@ object RiskFusion {
 
     fun withAi(doc: ReportDocument, ai: ReportAi): ReportDocument = recalculate(doc.copy(aiExplanation = ai))
 
-    fun recalculate(doc: ReportDocument): ReportDocument {
+    fun recalculate(doc: ReportDocument, nowMs: Long = System.currentTimeMillis()): ReportDocument {
         val local = doc.localRisk ?: doc.risk
         var risk = local
         val rep = doc.reputation?.takeIf { it.fileSha256 == doc.file.sha256 && it.status == ReputationStatus.FOUND }
-        val age = rep?.lastAnalysisMs?.let { rep.checkedAtMs - it }
-        val fresh = age != null && age in -CLOCK_SKEW_MS..MAX_AGE_MS
+        val age = rep?.lastAnalysisMs?.let { nowMs - it }
+        val fresh = age != null && age in -CLOCK_SKEW_MS..MAX_AGE_MS &&
+            rep.checkedAtMs <= nowMs + CLOCK_SKEW_MS
         val strongLocal = doc.findings.any {
             it.ruleId in BLOCK_CLEAN_DOWNGRADE || (it.combination && it.effectiveWeight >= 20f)
         } || doc.signerVerdict == SignerVerdict.MISMATCH

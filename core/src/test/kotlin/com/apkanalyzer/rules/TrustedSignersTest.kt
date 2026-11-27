@@ -7,6 +7,31 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TrustedSignersTest {
+    @Test fun officialOrdinaryApplicationIsLowOfflineAndReportUsesSameCatalog() {
+        val raw = ApkSpec(permissions = listOf("INTERNET", "RECORD_AUDIO", "CAMERA", "ACCESS_FINE_LOCATION")).report()
+        val fp = raw.signature!!.certificates.single().sha256Fingerprint
+        val catalog = mapOf(raw.manifest!!.packageName to TrustedSigner(raw.manifest!!.packageName, "Test", setOf(fp)))
+        val verified = raw.copy(signature = raw.signature!!.copy(verifiedSignerFingerprints = setOf(fp),
+            certificates = raw.signature!!.certificates.map { it.copy(isAndroidDebug = false, isAospTestKey = false) }))
+        val assessment = RiskEngine(params = RuleParams.DEFAULT.copy(trustedSigners = catalog)).assess(verified)
+        assertEquals(SignerVerdict.OFFICIAL, assessment.signerVerdict)
+        assertEquals(com.apkanalyzer.domain.model.RiskLevel.Low, assessment.level)
+        assertTrue(assessment.score <= 24)
+        val doc = com.apkanalyzer.report.ReportBuilder.build(verified, assessment, "test")
+        assertEquals(SignerVerdict.OFFICIAL, doc.signerVerdict)
+    }
+
+    @Test fun unknownCosignerOrUnverifiedCertificateNeverConfirmsIdentity() {
+        val raw = ApkSpec().report()
+        val fp = raw.signature!!.certificates.single().sha256Fingerprint
+        val pkg = raw.manifest!!.packageName
+        val catalog = mapOf(pkg to TrustedSigner(pkg, "Test", setOf(fp)))
+        assertEquals(SignerVerdict.UNVERIFIED, TrustedSigners.check(pkg, raw.signature, catalog).verdict)
+        val signature = raw.signature!!.copy(verifiedSignerFingerprints = setOf(fp, "0".repeat(64)),
+            certificates = raw.signature!!.certificates.map { it.copy(isAndroidDebug = false, isAospTestKey = false) })
+        assertEquals(SignerVerdict.MISMATCH, TrustedSigners.check(pkg, signature, catalog).verdict)
+    }
+
     @Test
     fun verifiedDeveloperReducesOrdinaryCapabilitiesButNotAttackPatterns() {
         val raw = ApkSpec(
