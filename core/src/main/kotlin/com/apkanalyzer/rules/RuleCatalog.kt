@@ -31,7 +31,7 @@ import com.apkanalyzer.rules.BehaviorCategory.SURVEILLANCE
  * Любое изменение правил или весов обязано менять VERSION — это записывается в отчёт.
  */
 object RuleCatalog {
-    const val VERSION = "2026.11.6"
+    const val VERSION = "2026.11.7"
 
     private fun hit(evidence: List<Evidence>, confidence: Float = 1f): Hit? =
         if (evidence.isEmpty()) null else Hit(evidence, confidence)
@@ -55,6 +55,16 @@ object RuleCatalog {
     )
 
     val signals: List<Rule> = listOf(
+        signal("RANSOMWARE_CONTEXT", "Признаки файлового вымогателя", "В коде приложения есть сообщение о зашифрованных файлах с требованием восстановления, криптография, обход/запись файлов и автозапуск. Это сильное сочетание; статический анализ не доказывает выполнение конкретной цепочки.", DEVICE_CONTROL, 65) { f ->
+            val notes = f.indicatorsOf(IndicatorType.RANSOM_NOTE).filter { it.source.endsWith(".dex") }
+            val crypto = f.apis(ApiCategory.CRYPTO)
+            val traversal = f.apis("Ljava/io/File;", "listFiles")
+            val writes = f.apis("Ljava/io/FileOutputStream;", "<init>")
+            val boot = f.componentsWithAction("android.intent.action.BOOT_COMPLETED")
+            if (!f.bytecodeAttributed || notes.isEmpty() || crypto.isEmpty() || traversal.isEmpty() || writes.isEmpty() || boot.isEmpty() ||
+                !f.hasPermission("RECEIVE_BOOT_COMPLETED") || !f.hasPermission("WRITE_EXTERNAL_STORAGE", "MANAGE_EXTERNAL_STORAGE")) null
+            else Hit(f.indicatorEvidence(notes) + f.apiEvidence(crypto + traversal + writes) + boot.map { f.componentEvidence(it) })
+        },
         // ---------------------------------------------------------------- SMS и звонки
         signal("SMS_READ", "Чтение SMS", "Приложение может читать или перехватывать входящие SMS — в них приходят коды подтверждения банков.", SMS_CALLS, 8) { f ->
             hit(

@@ -7,7 +7,7 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.apkanalyzer.data.local.database.entity.AnalysisEntity
+import com.apkanalyzer.data.local.database.entity.AnalysisSummary
 import com.apkanalyzer.di.AppContainer
 import com.apkanalyzer.report.ReportDocument
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,8 +21,8 @@ import kotlinx.coroutines.launch
 class HistoryViewModel(private val c: AppContainer) : ViewModel() {
 
     /** null — ещё загружается. */
-    val items: StateFlow<List<AnalysisEntity>?> = c.history.observe()
-        .map<List<AnalysisEntity>, List<AnalysisEntity>?> { it }
+    val items: StateFlow<List<AnalysisSummary>?> = c.history.observe()
+        .map<List<AnalysisSummary>, List<AnalysisSummary>?> { it }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun delete(id: Long) {

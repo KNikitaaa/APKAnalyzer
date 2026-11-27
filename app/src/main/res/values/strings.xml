@@ -211,6 +211,11 @@
 
     <!-- История -->
     <string name="history_title">История анализов</string>
+    <string name="history_search">Название, пакет или SHA-256</string>
+    <string name="history_all_risks">Любой риск</string>
+    <string name="history_result_count">Найдено %1$d из %2$d</string>
+    <string name="history_reset_filters">Сбросить</string>
+    <string name="history_no_matches">Нет проверок с такими условиями. Измените запрос или сбросьте фильтры.</string>
     <string name="history_report_title">Отчёт из истории</string>
     <string name="history_empty">Здесь появятся результаты проверок. Сами APK не сохраняются — только отчёты.</string>
     <string name="history_clear">Очистить</string>

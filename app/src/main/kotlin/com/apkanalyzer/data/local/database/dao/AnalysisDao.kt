@@ -4,13 +4,14 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import com.apkanalyzer.data.local.database.entity.AnalysisEntity
+import com.apkanalyzer.data.local.database.entity.AnalysisSummary
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface AnalysisDao {
 
-    @Query("SELECT * FROM analysis_history ORDER BY analyzed_at DESC")
-    fun observeAll(): Flow<List<AnalysisEntity>>
+    @Query("SELECT id, file_name, sha256, package_name, app_label, risk_level_ordinal, risk_score, rules_version, analyzed_at FROM analysis_history ORDER BY analyzed_at DESC, id DESC LIMIT :limit")
+    fun observeSummaries(limit: Int): Flow<List<AnalysisSummary>>
 
     @Query("SELECT * FROM analysis_history WHERE id = :id")
     suspend fun getById(id: Long): AnalysisEntity?

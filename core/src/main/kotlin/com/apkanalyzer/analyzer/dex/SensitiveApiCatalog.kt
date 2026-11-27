@@ -26,6 +26,7 @@ enum class ApiCategory(val labelRu: String, val countsInLibraries: Boolean = fal
     NATIVE_CODE("Загрузка нативных библиотек"),
     NETWORK_RAW("Прямые сетевые соединения"),
     NOTIFICATIONS_READ("Чтение уведомлений"),
+    FILE_ACCESS("Обход и запись файлов"),
 }
 
 /**
@@ -106,6 +107,8 @@ object SensitiveApiCatalog {
         api("Landroid/provider/CallLog\$Calls;", null, ApiCategory.ACCOUNTS_CONTACTS, "Журнал звонков"),
 
         api("Ljavax/crypto/Cipher;", "getInstance", ApiCategory.CRYPTO, "Шифрование/расшифровка"),
+        api("Ljava/io/File;", "listFiles", ApiCategory.FILE_ACCESS, "Перечисление файлов каталога"),
+        api("Ljava/io/FileOutputStream;", "<init>", ApiCategory.FILE_ACCESS, "Открытие файла для записи"),
 
         api("Ljava/lang/System;", "loadLibrary", ApiCategory.NATIVE_CODE, "Загрузка нативной библиотеки"),
         api("Ljava/lang/System;", "load", ApiCategory.NATIVE_CODE, "Загрузка нативной библиотеки по пути"),

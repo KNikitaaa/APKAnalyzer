@@ -431,7 +431,7 @@ class ApkAnalyzer(
 
     companion object {
         /** Версия анализатора: записывается в отчёт, чтобы результат был воспроизводимым. */
-        const val ANALYZER_VERSION = "0.3.0"
+        const val ANALYZER_VERSION = "0.3.1"
         private const val MAGIC_BYTES = 16
         private val TEXT_EXT = setOf("json", "txt", "xml", "html", "htm", "js", "properties", "cfg", "conf", "ini", "yml", "yaml")
     }

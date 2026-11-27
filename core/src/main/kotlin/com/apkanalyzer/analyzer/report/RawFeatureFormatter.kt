@@ -165,6 +165,7 @@ object RawFeatureFormatter {
             byType[IndicatorType.SHELL_COMMAND].orEmpty().forEach { add(FeatureItem(it.value, "команда · ${it.source}", FeatureEmphasis.NOTICE)) }
             byType[IndicatorType.SUSPICIOUS_PATH].orEmpty().forEach { add(FeatureItem(it.value, "путь · ${it.source}", FeatureEmphasis.NOTICE)) }
             byType[IndicatorType.CONTENT_URI].orEmpty().forEach { add(FeatureItem(it.value, "content URI · ${it.source}")) }
+            byType[IndicatorType.RANSOM_NOTE].orEmpty().forEach { add(FeatureItem(it.value, "требование восстановления · ${it.source}", FeatureEmphasis.NOTICE)) }
         }
         if (strings.isNotEmpty()) sections += FeatureSection("strings", "Подозрительные строки (${strings.size})", strings)
 

@@ -2,6 +2,7 @@ package com.apkanalyzer.data.history
 
 import com.apkanalyzer.data.local.database.dao.AnalysisDao
 import com.apkanalyzer.data.local.database.entity.AnalysisEntity
+import com.apkanalyzer.data.local.database.entity.AnalysisSummary
 import com.apkanalyzer.report.ReportDocument
 import com.apkanalyzer.report.ReportJson
 import kotlinx.coroutines.Dispatchers
@@ -47,7 +48,10 @@ class HistoryRepository(private val dao: AnalysisDao) {
             updated
         }
 
-    fun observe(): Flow<List<AnalysisEntity>> = dao.observeAll()
+    fun observe(limit: Int = Int.MAX_VALUE): Flow<List<AnalysisSummary>> {
+        require(limit > 0)
+        return dao.observeSummaries(limit)
+    }
 
     suspend fun save(doc: ReportDocument): Long = withContext(Dispatchers.IO) {
         dao.insert(

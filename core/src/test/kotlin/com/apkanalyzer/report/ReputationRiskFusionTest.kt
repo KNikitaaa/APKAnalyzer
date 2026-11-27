@@ -10,6 +10,15 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ReputationRiskFusionTest {
+    @Test fun cleanSourcesCannotOverrideRansomwareContextEvenWithCustomAttentionThreshold() {
+        val finding = ReportFinding("RANSOMWARE_CONTEXT", "Контекст", "", "", false, 35, 1f, 35f, emptyList(), emptyList())
+        val local = base.copy(risk = ReportRisk(RiskCode.ATTENTION, 55, "Custom rule pack", 1f), findings = listOf(finding))
+        val ai = ReportAi("test", "model", now, emptyMap(), riskReview = AiRiskReview("lower", "high", listOf(finding.ruleId), "Контекст"))
+        val checked = RiskFusion.withAi(RiskFusion.withReputation(local, rep(harmless = 20)), ai)
+        assertEquals(local.risk, checked.risk)
+        assertTrue(checked.sourceDecisions.none { it.applied })
+    }
+
     private val now = System.currentTimeMillis()
     private val base by lazy {
         val report = ApkSpec().report()

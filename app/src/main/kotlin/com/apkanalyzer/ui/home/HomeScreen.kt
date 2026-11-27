@@ -60,7 +60,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.apkanalyzer.ApkAnalyzerApp
 import com.apkanalyzer.R
-import com.apkanalyzer.data.local.database.entity.AnalysisEntity
+import com.apkanalyzer.data.local.database.entity.AnalysisSummary
 import com.apkanalyzer.di.AppContainer
 import com.apkanalyzer.domain.model.RiskLevel
 import com.apkanalyzer.ui.components.AppCard
@@ -71,7 +71,6 @@ import com.apkanalyzer.ui.components.SectionTitle
 import com.apkanalyzer.ui.theme.ApkAnalyzerTheme
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -86,8 +85,7 @@ private val APK_MIME_TYPES = arrayOf(
 
 /** Последние проверки для главного экрана. */
 class HomeViewModel(c: AppContainer) : ViewModel() {
-    val recent: StateFlow<List<AnalysisEntity>> = c.history.observe()
-        .map { it.take(RECENT_COUNT) }
+    val recent: StateFlow<List<AnalysisSummary>> = c.history.observe(limit = RECENT_COUNT)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     companion object {
@@ -129,7 +127,7 @@ fun HomeScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun HomeContent(
-    recent: List<AnalysisEntity>,
+    recent: List<AnalysisSummary>,
     onPickClick: () -> Unit,
     onInstalledClick: () -> Unit,
     onHistoryClick: () -> Unit,
@@ -294,7 +292,7 @@ private fun ActionCard(
 }
 
 @Composable
-private fun RecentRow(e: AnalysisEntity, onClick: () -> Unit) {
+private fun RecentRow(e: AnalysisSummary, onClick: () -> Unit) {
     val level = RiskLevel.fromOrdinal(e.riskLevelOrdinal)
     val date = remember(e.analyzedAtMs) { SimpleDateFormat("d MMM, HH:mm", Locale.forLanguageTag("ru")).format(Date(e.analyzedAtMs)) }
     Row(

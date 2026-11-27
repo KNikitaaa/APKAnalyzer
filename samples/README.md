@@ -6,8 +6,8 @@ APK в этих каталогах игнорируются Git. Синтети�
 | Набор | Содержимое | Воспроизведение |
 |---|---|---|
 | `eval/benign/` | 22 разных реальных открытых приложения; label означает curated benign, а не доказанную безопасность | `scripts/Get-EvaluationCorpus.ps1 -Manifest docs/quality/benign-corpus-2026-11-28.json` |
-| `eval/malicious/synthetic-*` | 10 attack-like сценариев × 3 варианта упаковки = 30 файлов | `:core:generateSyntheticSamples` |
-| `eval/benign-synthetic/` | 10 контрпримеров обычных возможностей: камера, карты, SMS-клиент, VPN, терминал и другие | `:core:generateSafetySamples` |
+| `eval/malicious/synthetic-*` | 11 attack-like сценариев × 3 варианта упаковки = 33 файлов | `:core:generateSyntheticSamples` |
+| `eval/benign-synthetic/` | 12 контрпримеров обычных возможностей: камера, карты, SMS-клиент, VPN, терминал и другие | `:core:generateSafetySamples` |
 | `eval/malformed/` | 4 случая повреждённых/неподходящих файлов; не участвуют в FPR/FNR | `:core:generateSafetySamples` |
 | `synthetic/` | Прежние демонстрационные структуры для ручных сценариев | `SampleApkGenerator` |
 | `emulator/benign/` | Сохранённый APK официального YouTube из исследуемого эмулятора | См. `docs/quality/EMULATOR_YOUTUBE.md` |

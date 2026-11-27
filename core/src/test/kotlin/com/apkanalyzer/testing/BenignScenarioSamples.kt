@@ -12,11 +12,19 @@ object BenignScenarioSamples {
         "password-manager" to ApkSpec(apis = listOf("Landroid/content/ClipboardManager;" to "getPrimaryClip")),
         "package-installer" to ApkSpec(permissions = listOf("REQUEST_INSTALL_PACKAGES", "INTERNET")),
         "terminal" to ApkSpec(apis = listOf("Ljava/lang/Runtime;" to "exec")),
+        "file-encryptor" to encryption("Your files have been encrypted successfully. Send an email to recover your account if needed."),
+        "security-training" to encryption("Security tutorial example: Your files have been encrypted! Send an email to recover your files."),
         "vpn" to ApkSpec(components = listOf(component("service", ".Vpn", "BIND_VPN_SERVICE", listOf("android.net.VpnService")))),
         "keyboard" to ApkSpec(launcher = false, components = listOf(component("service", ".Keyboard", "BIND_INPUT_METHOD", listOf("android.view.InputMethod")))),
         "sms-client" to ApkSpec(permissions = listOf("SEND_SMS", "READ_SMS", "RECEIVE_SMS"),
             components = listOf(component("receiver", ".Sms", "BROADCAST_SMS", listOf("android.provider.Telephony.SMS_DELIVER")))),
     )
+
+    private fun encryption(message: String) = ApkSpec(permissions = listOf("WRITE_EXTERNAL_STORAGE", "RECEIVE_BOOT_COMPLETED"),
+        components = listOf(component("receiver", ".Boot", actions = listOf("android.intent.action.BOOT_COMPLETED"))),
+        code = mapOf("Lcom/example/sample/Encryptor;" to listOf(Insn.ConstString(message),
+            Insn.Invoke("Ljavax/crypto/Cipher;", "getInstance"), Insn.Invoke("Ljava/io/File;", "listFiles"),
+            Insn.Invoke("Ljava/io/FileOutputStream;", "<init>"))))
 
     @JvmStatic fun main(args: Array<String>) {
         val root = File(args.firstOrNull() ?: "samples/eval")

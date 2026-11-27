@@ -12,6 +12,7 @@ object RiskFusion {
         "AOSP_TEST_KEY", "DEBUG_CERTIFICATE", "UNSIGNED", "PACKER",
         "ARCHIVE_TRICKS", "HIDDEN_PAYLOAD", "HIDDEN_PAYLOAD_DISGUISED",
         "SIGNER_MISMATCH", "INVALID_SIGNATURE",
+        "RANSOMWARE_CONTEXT",
     )
 
     fun withReputation(doc: ReportDocument, reputation: HashReputation): ReportDocument {

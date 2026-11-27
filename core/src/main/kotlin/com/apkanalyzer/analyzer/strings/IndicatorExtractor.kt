@@ -7,6 +7,7 @@ enum class IndicatorType(val labelRu: String) {
     SHELL_COMMAND("Shell-команда"),
     SUSPICIOUS_PATH("Системный путь"),
     CONTENT_URI("Content URI"),
+    RANSOM_NOTE("Текст о шифровании файлов с требованием восстановления"),
 }
 
 /** Индикатор, найденный в строках APK, со ссылкой на источник. */
@@ -51,6 +52,9 @@ class IndicatorExtractor(
             return
         }
         val lower = text.lowercase()
+        if (lower.contains("encrypted")) RansomNoteDetector.evidence(text)?.let {
+            add(IndicatorType.RANSOM_NOTE, it, source)
+        }
 
         if (lower.contains("://")) {
             for (m in URL_REGEX.findAll(text)) {

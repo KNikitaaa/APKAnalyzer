@@ -3,6 +3,7 @@ package com.apkanalyzer.ui.history
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -18,6 +19,8 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -32,9 +35,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -46,7 +51,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.apkanalyzer.ApkAnalyzerApp
 import com.apkanalyzer.R
 import com.apkanalyzer.ui.components.ScoreBadge
-import com.apkanalyzer.data.local.database.entity.AnalysisEntity
+import com.apkanalyzer.data.local.database.entity.AnalysisSummary
 import com.apkanalyzer.domain.model.RiskLevel
 import com.apkanalyzer.ui.analysis.MessageContent
 import com.apkanalyzer.ui.analysis.color
@@ -63,7 +68,7 @@ fun HistoryRoute(onBack: () -> Unit, onOpen: (Long) -> Unit) {
     val app = LocalContext.current.applicationContext as ApkAnalyzerApp
     val vm: HistoryViewModel = viewModel(factory = HistoryViewModel.factory(app.container))
     val items by vm.items.collectAsStateWithLifecycle()
-    var confirmClear by remember { mutableStateOf(false) }
+    var confirmClear by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -82,24 +87,7 @@ fun HistoryRoute(onBack: () -> Unit, onOpen: (Long) -> Unit) {
             )
         },
     ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding)) {
-            val list = items
-            when {
-                list == null -> CircularProgressIndicator(Modifier.align(Alignment.Center))
-                list.isEmpty() -> Text(
-                    stringResource(R.string.history_empty),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.align(Alignment.Center).padding(32.dp),
-                )
-                else -> LazyColumn(
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    items(list, key = { it.id }) { e -> HistoryRow(e, onOpen = { onOpen(e.id) }, onDelete = { vm.delete(e.id) }) }
-                }
-            }
-        }
+        HistoryListContent(items, onOpen, vm::delete, Modifier.padding(padding))
     }
 
     if (confirmClear) {
@@ -116,9 +104,59 @@ fun HistoryRoute(onBack: () -> Unit, onOpen: (Long) -> Unit) {
 }
 
 @Composable
-private fun HistoryRow(e: AnalysisEntity, onOpen: () -> Unit, onDelete: () -> Unit) {
+internal fun HistoryListContent(
+    entries: List<AnalysisSummary>?,
+    onOpen: (Long) -> Unit,
+    onDelete: (Long) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var text by rememberSaveable { mutableStateOf("") }
+    var riskOrdinal by rememberSaveable { mutableStateOf<Int?>(null) }
+    Box(modifier.fillMaxSize()) {
+        when {
+            entries == null -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+            entries.isEmpty() -> Text(stringResource(R.string.history_empty), style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.align(Alignment.Center).padding(32.dp))
+            else -> {
+                val visible = remember(entries, text, riskOrdinal) { HistoryQuery(text, riskOrdinal).select(entries) }
+                Column(Modifier.fillMaxSize()) {
+                    Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(value = text, onValueChange = { text = it }, singleLine = true,
+                            placeholder = { Text(stringResource(R.string.history_search)) },
+                            leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
+                            shape = MaterialTheme.shapes.extraLarge, modifier = Modifier.fillMaxWidth())
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilterChip(selected = riskOrdinal == null, onClick = { riskOrdinal = null },
+                                label = { Text(stringResource(R.string.history_all_risks)) })
+                            RiskLevel.all().forEach { risk ->
+                                FilterChip(selected = riskOrdinal == risk.ordinal, onClick = { riskOrdinal = risk.ordinal }, modifier = Modifier.testTag("history-risk-${risk.ordinal}"),
+                                    label = { Text(risk.labelRu) })
+                            }
+                        }
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Text(stringResource(R.string.history_result_count, visible.size, entries.size),
+                                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            if (text.isNotBlank() || riskOrdinal != null) TextButton(onClick = { text = ""; riskOrdinal = null }) {
+                                Text(stringResource(R.string.history_reset_filters))
+                            }
+                        }
+                    }
+                    if (visible.isEmpty()) Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        Text(stringResource(R.string.history_no_matches), modifier = Modifier.padding(32.dp),
+                            style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    } else LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        items(visible, key = { it.id }) { item -> HistoryRow(item, onOpen = { onOpen(item.id) }, onDelete = { onDelete(item.id) }) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HistoryRow(e: AnalysisSummary, onOpen: () -> Unit, onDelete: () -> Unit) {
     val level = RiskLevel.fromOrdinal(e.riskLevelOrdinal)
-    val date = remember(e.analyzedAtMs) { SimpleDateFormat("d MMMM yyyy, HH:mm", Locale.forLanguageTag("ru")).format(Date(e.analyzedAtMs)) }
+    val date = remember(e.analyzedAtMs) { SimpleDateFormat("d MMM yyyy, HH:mm", Locale.forLanguageTag("ru")).format(Date(e.analyzedAtMs)) }
     Surface(
         onClick = onOpen,
         shape = MaterialTheme.shapes.medium,
@@ -135,17 +173,20 @@ private fun HistoryRow(e: AnalysisEntity, onOpen: () -> Unit, onDelete: () -> Un
                 Text(
                     e.appLabel ?: e.packageName.ifBlank { e.fileName },
                     style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(level.labelRu, style = MaterialTheme.typography.bodyMedium, color = level.color())
                 Text(
-                    date + (if (e.appLabel != null && e.packageName.isNotBlank()) " · ${e.packageName}" else " · ${e.fileName}"),
+                    date,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                val detail = if (e.appLabel != null && e.packageName.isNotBlank()) e.packageName else e.fileName
+                Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             IconButton(onClick = onDelete) {
                 Icon(painterResource(R.drawable.ic_delete), contentDescription = stringResource(R.string.history_delete_item), tint = MaterialTheme.colorScheme.onSurfaceVariant)

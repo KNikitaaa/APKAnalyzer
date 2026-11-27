@@ -19,6 +19,13 @@ class RuleCatalogTest {
     private val hiddenDex = DexWriter.write(strings = listOf("payload"))
 
     private val positive: Map<String, ApkSpec> = mapOf(
+        "RANSOMWARE_CONTEXT" to ApkSpec(permissions = listOf("WRITE_EXTERNAL_STORAGE", "RECEIVE_BOOT_COMPLETED"),
+            components = listOf(component("receiver", ".Boot", actions = listOf("android.intent.action.BOOT_COMPLETED"))),
+            code = mapOf("Lcom/example/sample/Worker;" to listOf(
+                com.apkanalyzer.testing.Insn.ConstString("Your files have been encrypted! Send an email to recover your files."),
+                com.apkanalyzer.testing.Insn.Invoke("Ljavax/crypto/Cipher;", "getInstance"),
+                com.apkanalyzer.testing.Insn.Invoke("Ljava/io/File;", "listFiles"),
+                com.apkanalyzer.testing.Insn.Invoke("Ljava/io/FileOutputStream;", "<init>")))),
         "SMS_READ" to ApkSpec(permissions = listOf("READ_SMS")),
         "SMS_SEND" to ApkSpec(permissions = listOf("SEND_SMS")),
         "CALLS_ACCESS" to ApkSpec(permissions = listOf("READ_CALL_LOG")),
