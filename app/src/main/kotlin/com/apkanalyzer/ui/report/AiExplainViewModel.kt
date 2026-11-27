@@ -26,6 +26,9 @@ sealed interface AiUiState {
         val profile: AiProfileConfig,
         val facts: AiFacts,
         val firstTime: Boolean,
+        /** Только локальная привязка согласия, в facts и сетевой запрос не попадает. */
+        val reportSha256: String,
+        val reportGeneratedAtMs: Long,
     ) : AiUiState
     data class Running(val providerName: String) : AiUiState
     data class Failed(val message: String) : AiUiState
@@ -48,8 +51,8 @@ class AiExplainViewModel(private val c: AppContainer) : ViewModel() {
     private var historyId: Long? = null
 
     fun request(doc: ReportDocument, historyId: Long?) {
-        this.historyId = historyId
         if (job?.isActive == true) return
+        this.historyId = historyId
         job = viewModelScope.launch {
             val s = c.settings.current()
             val profile = s.activeProfile
@@ -59,7 +62,8 @@ class AiExplainViewModel(private val c: AppContainer) : ViewModel() {
             }
             val facts = c.ai.facts(doc, s.privacy)
             if (!s.aiConsentGiven || s.alwaysPreview) {
-                _state.value = AiUiState.Preview(profile, facts, firstTime = !s.aiConsentGiven)
+                _state.value = AiUiState.Preview(profile, facts, firstTime = !s.aiConsentGiven,
+                    reportSha256 = doc.file.sha256, reportGeneratedAtMs = doc.generatedAtMs)
             } else {
                 send(doc, profile, facts)
             }
@@ -68,6 +72,8 @@ class AiExplainViewModel(private val c: AppContainer) : ViewModel() {
 
     fun confirm(doc: ReportDocument, preview: AiUiState.Preview, dontPreviewAgain: Boolean) {
         if (job?.isActive == true) return
+        if (_state.value != preview || preview.reportSha256 != doc.file.sha256 ||
+            preview.reportGeneratedAtMs != doc.generatedAtMs) return
         job = viewModelScope.launch {
             c.settings.setConsent(true)
             if (dontPreviewAgain) c.settings.setAlwaysPreview(false)

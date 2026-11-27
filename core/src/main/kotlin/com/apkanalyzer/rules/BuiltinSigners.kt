@@ -11,7 +11,12 @@ package com.apkanalyzer.rules
  * Сгенерировано скриптом; обновляется вместе с приложением после проверки новых сертификатов.
  */
 internal object BuiltinSigners {
-    private fun s(pkg: String, developer: String, labels: Set<String>, vararg sha256: String) = TrustedSigner(pkg, developer, sha256.toSet(), labels)
+    private fun s(pkg: String, developer: String, labels: Set<String>, vararg sha256: String): TrustedSigner {
+        require(pkg.isNotBlank() && '.' in pkg) { "Некорректный пакет в каталоге: $pkg" }
+        require(sha256.isNotEmpty() && sha256.all(TrustedSigners::isFingerprint)) { "Некорректный сертификат: $pkg" }
+        require(sha256.distinct().size == sha256.size) { "Дубликат сертификата: $pkg" }
+        return TrustedSigner(pkg, developer, sha256.toSet(), labels)
+    }
 
     val ALL: Map<String, TrustedSigner> = listOf(
         s("app.accrescent.client", "Accrescent", emptySet(), "067a40c4193aad51ac87f9ddfdebb15e24a1850babfa4821c28c5c25c3fdc071"),
@@ -115,5 +120,7 @@ internal object BuiltinSigners {
         s("tech.ula", "", emptySet(), "3a19dd7d2381c9414f70645cf0baabebcb0a743f1eee070d619b0ca179733f9f", "92832ae77956ed9afce3db0ade44ab88dd02be84de9af7c33b949829ebee4c74", "dc281010fdac57c7c4d39c74cb8c8b2fcca9428d164e438f7157b5e2066c11a3"),
         s("us.spotco.malwarescanner", "", emptySet(), "260e0a49678c78b70c02d6537add3b6dc0a17171bbde8ce75fd4026a8a3e18d2", "793660516b62ae8deba66d5e5e4244e0931749ab9f48575b501244ceea858a84"),
         s("xyz.blueskyweb.app", "", emptySet(), "40058ec68a355521d08df24998cf99a71491335c65d75885039e80c025aaddff", "c14d3c6bb5d6d9aecfc50bbcc19b296dd4e6874636d54c1a641c1408bf7ef962"),
-    ).associateBy { it.packageName }
+    ).also { entries ->
+        require(entries.map { it.packageName }.distinct().size == entries.size) { "Дубликат пакета в каталоге" }
+    }.associateBy { it.packageName }
 }

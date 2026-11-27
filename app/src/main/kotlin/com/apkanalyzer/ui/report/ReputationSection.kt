@@ -58,7 +58,13 @@ sealed interface ReputationUiState {
     data class Failed(val message: String) : ReputationUiState
 }
 
-class ReputationViewModel(private val c: AppContainer) : ViewModel() {
+class ReputationViewModel(
+    private val hasKey: () -> Boolean,
+    private val lookup: suspend (String) -> HashReputation,
+    private val save: suspend (Long?, ReportDocument, HashReputation) -> ReportDocument,
+) : ViewModel() {
+    constructor(c: AppContainer) : this(c.reputation::hasKey, c.reputation::lookup,
+        { id, doc, rep -> c.history.transform(id, doc) { ReputationRiskFusion.apply(it, rep) } })
     private val _state = MutableStateFlow<ReputationUiState>(ReputationUiState.Idle)
     val state: StateFlow<ReputationUiState> = _state.asStateFlow()
 
@@ -67,16 +73,17 @@ class ReputationViewModel(private val c: AppContainer) : ViewModel() {
 
     fun request(doc: ReportDocument) {
         if (_state.value == ReputationUiState.Running) return
-        _state.value = if (!c.reputation.hasKey()) ReputationUiState.NeedsKey else ReputationUiState.Confirm(doc.file.sha256)
+        _state.value = if (!hasKey()) ReputationUiState.NeedsKey else ReputationUiState.Confirm(doc.file.sha256)
     }
 
     fun confirm(doc: ReportDocument, historyId: Long?) {
-        if (_state.value == ReputationUiState.Running) return
+        val consent = _state.value as? ReputationUiState.Confirm ?: return
+        if (consent.sha256 != doc.file.sha256) return
         _state.value = ReputationUiState.Running
         viewModelScope.launch {
             try {
-                val rep = c.reputation.lookup(doc.file.sha256)
-                val newDoc = c.history.transform(historyId, doc) { ReputationRiskFusion.apply(it, rep) }
+                val rep = lookup(doc.file.sha256)
+                val newDoc = save(historyId, doc, rep)
                 _updated.value = newDoc
                 _state.value = ReputationUiState.Idle
             } catch (e: CancellationException) {
