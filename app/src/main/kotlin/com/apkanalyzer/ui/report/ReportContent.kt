@@ -90,6 +90,7 @@ fun ReportContent(
     modifier: Modifier = Modifier,
 ) {
     val container = (LocalContext.current.applicationContext as ApkAnalyzerApp).container
+    val activeRules by container.rulePacks.status.collectAsStateWithLifecycle()
     val aiVm: AiExplainViewModel = viewModel(
         key = "ai-${doc.file.sha256}-${doc.generatedAtMs}",
         factory = AiExplainViewModel.factory(container),
@@ -134,6 +135,17 @@ fun ReportContent(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        if (doc.rulesVersion != activeRules.rulesVersion) {
+            item(key = "old-rules") {
+                AppCard {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        SectionTitle("Отчёт по прежним правилам")
+                        Text("Этот отчёт создан с правилами ${doc.rulesVersion}; сейчас действуют ${activeRules.rulesVersion}. Для актуального результата повторите анализ APK или установленного приложения с главного экрана.",
+                            style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
+        }
         item(key = "risk") { RiskCard(doc) }
         item(key = "recommendations") { RecommendationsCard(doc.recommendations) }
         item(key = "ai") {
