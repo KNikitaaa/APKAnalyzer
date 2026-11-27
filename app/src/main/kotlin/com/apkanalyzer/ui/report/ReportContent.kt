@@ -39,7 +39,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -62,6 +61,7 @@ import com.apkanalyzer.analyzer.report.RawFeatureFormatter
 import com.apkanalyzer.data.export.ExportFormat
 import com.apkanalyzer.data.installed.InstalledPackageState
 import com.apkanalyzer.report.ReportDocument
+import com.apkanalyzer.report.SourcePlan
 import com.apkanalyzer.ui.analysis.EvidenceCard
 import com.apkanalyzer.ui.analysis.RecommendationsCard
 import com.apkanalyzer.ui.analysis.RiskCard
@@ -104,28 +104,20 @@ fun ReportContent(
     val repState by repVm.state.collectAsStateWithLifecycle()
     val repUpdated by repVm.updated.collectAsStateWithLifecycle()
     LaunchedEffect(repUpdated) { repUpdated?.let(onDocChanged) }
-    var vtStarted by rememberSaveable(doc.file.sha256, doc.generatedAtMs) { mutableStateOf(false) }
-    var vtDismissed by rememberSaveable(doc.file.sha256, doc.generatedAtMs) { mutableStateOf(false) }
-    var aiStarted by rememberSaveable(doc.file.sha256, doc.generatedAtMs) { mutableStateOf(false) }
-    LaunchedEffect(autoVirusTotal, autoAi) {
-        if (autoVirusTotal && !vtStarted) {
-            vtStarted = true
-            repVm.request(doc)
-        } else if (!autoVirusTotal && autoAi && !aiStarted) {
-            aiStarted = true
-            aiVm.request(doc, historyId)
-        }
-    }
-    LaunchedEffect(repState, repUpdated, vtDismissed, autoAi) {
-        if (autoVirusTotal && autoAi && vtStarted && !aiStarted &&
-            (repUpdated != null || vtDismissed || repState is ReputationUiState.NeedsKey || repState is ReputationUiState.Failed)) {
-            aiStarted = true
-            aiVm.request(repUpdated ?: doc, historyId)
+    val sourcePlan: SourcePlanViewModel = viewModel(key = "sources-${doc.file.sha256}-${doc.generatedAtMs}")
+    var vtDismissed by remember { mutableStateOf(sourcePlan.vtDismissed) }
+    LaunchedEffect(repState, repUpdated, vtDismissed, autoVirusTotal, autoAi) {
+        val finished = repUpdated != null || repState is ReputationUiState.NeedsKey || repState is ReputationUiState.Failed
+        when (sourcePlan.next(autoVirusTotal, autoAi, finished)) {
+            SourcePlan.Next.VIRUS_TOTAL -> repVm.request(doc)
+            SourcePlan.Next.AI -> aiVm.request(repUpdated ?: doc, historyId)
+            else -> Unit
         }
     }
     (repState as? ReputationUiState.Confirm)?.let {
         ReputationConsentDialog(sha256 = it.sha256, onSend = { repVm.confirm(doc, historyId) }, onDismiss = {
             vtDismissed = true
+            sourcePlan.vtDismissed = true
             repVm.dismiss()
         })
     }
