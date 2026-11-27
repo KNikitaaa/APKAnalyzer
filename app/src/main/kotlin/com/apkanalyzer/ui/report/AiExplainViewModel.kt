@@ -67,6 +67,7 @@ class AiExplainViewModel(private val c: AppContainer) : ViewModel() {
     }
 
     fun confirm(doc: ReportDocument, preview: AiUiState.Preview, dontPreviewAgain: Boolean) {
+        if (job?.isActive == true) return
         job = viewModelScope.launch {
             c.settings.setConsent(true)
             if (dontPreviewAgain) c.settings.setAlwaysPreview(false)
@@ -91,11 +92,7 @@ class AiExplainViewModel(private val c: AppContainer) : ViewModel() {
                 _state.value = AiUiState.Failed(ai.errors.values.firstOrNull() ?: "Модель не вернула пригодного ответа")
                 return
             }
-            val latest = historyId?.let { c.history.load(it) }?.takeIf {
-                it.file.sha256 == doc.file.sha256 && it.generatedAtMs == doc.generatedAtMs
-            } ?: doc
-            val newDoc = RiskFusion.withAi(latest, ai)
-            historyId?.let { id -> runCatching { c.history.update(id, newDoc) } }
+            val newDoc = c.history.transform(historyId, doc) { RiskFusion.withAi(it, ai) }
             _updated.value = newDoc
             _state.value = if (ai.errors.isEmpty()) AiUiState.Idle else AiUiState.Failed("Часть запросов не удалась: " + ai.errors.values.first())
         } catch (e: CancellationException) {

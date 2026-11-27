@@ -66,19 +66,17 @@ class ReputationViewModel(private val c: AppContainer) : ViewModel() {
     val updated: StateFlow<ReportDocument?> = _updated.asStateFlow()
 
     fun request(doc: ReportDocument) {
+        if (_state.value == ReputationUiState.Running) return
         _state.value = if (!c.reputation.hasKey()) ReputationUiState.NeedsKey else ReputationUiState.Confirm(doc.file.sha256)
     }
 
     fun confirm(doc: ReportDocument, historyId: Long?) {
+        if (_state.value == ReputationUiState.Running) return
         _state.value = ReputationUiState.Running
         viewModelScope.launch {
             try {
                 val rep = c.reputation.lookup(doc.file.sha256)
-                val latest = historyId?.let { c.history.load(it) }?.takeIf {
-                    it.file.sha256 == doc.file.sha256 && it.generatedAtMs == doc.generatedAtMs
-                } ?: doc
-                val newDoc = ReputationRiskFusion.apply(latest, rep)
-                historyId?.let { id -> runCatching { c.history.update(id, newDoc) } }
+                val newDoc = c.history.transform(historyId, doc) { ReputationRiskFusion.apply(it, rep) }
                 _updated.value = newDoc
                 _state.value = ReputationUiState.Idle
             } catch (e: CancellationException) {

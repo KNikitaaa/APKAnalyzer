@@ -7,11 +7,29 @@ import com.apkanalyzer.report.ReportJson
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * История анализов на устройстве. Хранится только отчёт (JSON), сам APK — никогда.
  */
 class HistoryRepository(private val dao: AnalysisDao) {
+    private val reportUpdates = Mutex()
+    private val recentUpdates = LinkedHashMap<Pair<String, Long>, ReportDocument>()
+
+    /** Чтение и поправка выполняются под одним замком: VT и AI не стирают ответы друг друга. */
+    suspend fun transform(id: Long?, fallback: ReportDocument, change: (ReportDocument) -> ReportDocument): ReportDocument =
+        reportUpdates.withLock {
+            val key = fallback.file.sha256 to fallback.generatedAtMs
+            val latest = id?.let { load(it) }?.takeIf {
+                it.file.sha256 == fallback.file.sha256 && it.generatedAtMs == fallback.generatedAtMs
+            } ?: recentUpdates[key] ?: fallback
+            val updated = change(latest)
+            if (id != null) update(id, updated)
+            recentUpdates[key] = updated
+            while (recentUpdates.size > 8) recentUpdates.remove(recentUpdates.keys.first())
+            updated
+        }
 
     fun observe(): Flow<List<AnalysisEntity>> = dao.observeAll()
 
