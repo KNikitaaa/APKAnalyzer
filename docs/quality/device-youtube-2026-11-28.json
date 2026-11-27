@@ -1,0 +1,3252 @@
+{
+  "format": "apk-ai-analyzer-report",
+  "schemaVersion": 7,
+  "generatedAt": "2026-11-27T23:01:59Z",
+  "generatedAtMs": 1795820519593,
+  "appVersion": "device-ui-qa",
+  "analyzerVersion": "0.3.0",
+  "rulesVersion": "2026.11.6",
+  "file": {
+    "name": "YouTube.apk",
+    "sizeBytes": 145732509,
+    "sha256": "34c742e2eb2f8a9d61024aaf2ed1ca400a6f33c8d97b793c2d4211211830b895"
+  },
+  "splits": [],
+  "app": {
+    "packageName": "com.google.android.youtube",
+    "versionName": "20.10.41",
+    "versionCode": 1553337840,
+    "minSdk": 26,
+    "targetSdk": 35,
+    "label": "YouTube"
+  },
+  "risk": {
+    "level": "LOW",
+    "label": "Низкий риск",
+    "score": 16,
+    "reason": "Явных опасных комбинаций не найдено; найденные признаки обычны для легальных приложений.",
+    "coverage": 1
+  },
+  "localRisk": null,
+  "signerVerdict": "OFFICIAL",
+  "sourceDecisions": [],
+  "findings": [
+    {
+      "ruleId": "ROOT_COMMANDS",
+      "title": "Попытки получить root",
+      "description": "В коде есть команды или пути, связанные с root-доступом (su, Magisk).",
+      "category": "Root и системные права",
+      "combination": false,
+      "baseWeight": 10,
+      "confidence": 0.3,
+      "effectiveWeight": 3,
+      "mitigations": [],
+      "evidence": [
+        {
+          "source": "classes5.dex",
+          "detail": "su"
+        }
+      ]
+    },
+    {
+      "ruleId": "SCREEN_CAPTURE",
+      "title": "Захват экрана",
+      "description": "Код для записи или трансляции содержимого экрана.",
+      "category": "Слежка",
+      "combination": false,
+      "baseWeight": 8,
+      "confidence": 1,
+      "effectiveWeight": 2,
+      "mitigations": [
+        "Подпись APK проверена и совпадает с доверенным эталоном происхождения (×0.25)"
+      ],
+      "evidence": [
+        {
+          "source": "classes5.dex",
+          "detail": "android.media.projection.MediaProjection.createVirtualDisplay() — Захват содержимого экрана"
+        },
+        {
+          "source": "classes5.dex",
+          "detail": "android.media.projection.MediaProjectionManager — Запрос записи экрана"
+        }
+      ]
+    },
+    {
+      "ruleId": "DYNAMIC_CODE",
+      "title": "Загрузка кода во время работы",
+      "description": "Приложение может подгружать и выполнять код, которого нет в APK на момент проверки.",
+      "category": "Загрузка кода",
+      "combination": false,
+      "baseWeight": 6,
+      "confidence": 1,
+      "effectiveWeight": 1.5,
+      "mitigations": [
+        "Подпись APK проверена и совпадает с доверенным эталоном происхождения (×0.25)"
+      ],
+      "evidence": [
+        {
+          "source": "classes.dex, classes4.dex",
+          "detail": "dalvik.system.DexClassLoader — Загрузка DEX из файла"
+        },
+        {
+          "source": "classes4.dex, classes6.dex",
+          "detail": "dalvik.system.PathClassLoader — Загрузка кода по пути"
+        }
+      ]
+    },
+    {
+      "ruleId": "INSTALL_PACKAGES",
+      "title": "Установка других приложений",
+      "description": "Может предлагать установить другие APK.",
+      "category": "Загрузка кода",
+      "combination": false,
+      "baseWeight": 6,
+      "confidence": 1,
+      "effectiveWeight": 1.5,
+      "mitigations": [
+        "Подпись APK проверена и совпадает с доверенным эталоном происхождения (×0.25)"
+      ],
+      "evidence": [
+        {
+          "source": "classes.dex, classes4.dex, classes6.dex",
+          "detail": "android.content.pm.PackageInstaller — Установка приложений"
+        }
+      ]
+    },
+    {
+      "ruleId": "OVERLAY_WINDOWS",
+      "title": "Окна поверх других приложений",
+      "description": "Может рисовать поверх других приложений — так подделывают окна входа в банк.",
+      "category": "Фишинг и оверлеи",
+      "combination": false,
+      "baseWeight": 6,
+      "confidence": 1,
+      "effectiveWeight": 1.5,
+      "mitigations": [
+        "Подпись APK проверена и совпадает с доверенным эталоном происхождения (×0.25)"
+      ],
+      "evidence": [
+        {
+          "source": "Манифест",
+          "detail": "uses-permission android.permission.SYSTEM_ALERT_WINDOW"
+        }
+      ]
+    },
+    {
+      "ruleId": "DEVICE_IDS",
+      "title": "Идентификаторы устройства",
+      "description": "Чтение IMEI, IMSI, номера телефона или серийного номера SIM.",
+      "category": "Сбор данных",
+      "combination": false,
+      "baseWeight": 5,
+      "confidence": 1,
+      "effectiveWeight": 1.25,
+      "mitigations": [
+        "Подпись APK проверена и совпадает с доверенным эталоном происхождения (×0.25)"
+      ],
+      "evidence": [
+        {
+          "source": "Манифест",
+          "detail": "uses-permission android.permission.READ_PHONE_STATE"
+        }
+      ]
+    },
+    {
+      "ruleId": "MIC_RECORD",
+      "title": "Запись звука",
+      "description": "Доступ к микрофону.",
+      "category": "Слежка",
+      "combination": false,
+      "baseWeight": 5,
+      "confidence": 1,
+      "effectiveWeight": 1.25,
+      "mitigations": [
+        "Подпись APK проверена и совпадает с доверенным эталоном происхождения (×0.25)"
+      ],
+      "evidence": [
+        {
+          "source": "Манифест",
+          "detail": "uses-permission android.permission.RECORD_AUDIO"
+        },
+        {
+          "source": "classes4.dex, classes5.dex, classes6.dex",
+          "detail": "android.media.AudioRecord.startRecording() — Запись с микрофона"
+        }
+      ]
+    },
+    {
+      "ruleId": "SHELL_EXEC",
+      "title": "Выполнение shell-команд",
+      "description": "Код запускает системные команды.",
+      "category": "Root и системные права",
+      "combination": false,
+      "baseWeight": 5,
+      "confidence": 1,
+      "effectiveWeight": 1.25,
+      "mitigations": [
+        "Подпись APK проверена и совпадает с доверенным эталоном происхождения (×0.25)"
+      ],
+      "evidence": [
+        {
+          "source": "classes.dex, classes5.dex",
+          "detail": "java.lang.Runtime.exec() — Запуск процессов/команд"
+        },
+        {
+          "source": "classes.dex",
+          "detail": "java.lang.ProcessBuilder.start() — Запуск процессов"
+        },
+        {
+          "source": "classes.dex",
+          "detail": "Faster debug mode event logging enabled. To disable, run:\n  adb shell setprop debug.firebase.analytics.app .none."
+        },
+        {
+          "source": "classes.dex",
+          "detail": "To enable debug logging run: adb shell setprop log.tag.FA VERBOSE"
+        },
+        {
+          "source": "classes.dex",
+          "detail": "To enable faster debug mode event logging run:\n  adb shell setprop debug.firebase.analytics.app"
+        },
+        {
+          "source": "…",
+          "detail": "и ещё 2"
+        }
+      ]
+    },
+    {
+      "ruleId": "CONTACTS_ACCOUNTS",
+      "title": "Контакты и аккаунты",
+      "description": "Доступ к списку контактов или аккаунтов на устройстве.",
+      "category": "Сбор данных",
+      "combination": false,
+      "baseWeight": 4,
+      "confidence": 1,
+      "effectiveWeight": 1,
+      "mitigations": [
+        "Подпись APK проверена и совпадает с доверенным эталоном происхождения (×0.25)"
+      ],
+      "evidence": [
+        {
+          "source": "Манифест",
+          "detail": "uses-permission android.permission.READ_CONTACTS"
+        },
+        {
+          "source": "Манифест",
+          "detail": "uses-permission android.permission.GET_ACCOUNTS"
+        }
+      ]
+    },
+    {
+      "ruleId": "BOOT_AUTOSTART",
+      "title": "Автозапуск при включении",
+      "description": "Приложение запускается само после перезагрузки телефона.",
+      "category": "Скрытый автозапуск",
+      "combination": false,
+      "baseWeight": 3,
+      "confidence": 1,
+      "effectiveWeight": 0.75,
+      "mitigations": [
+        "Подпись APK проверена и совпадает с доверенным эталоном происхождения (×0.25)"
+      ],
+      "evidence": [
+        {
+          "source": "Манифест",
+          "detail": "uses-permission android.permission.RECEIVE_BOOT_COMPLETED"
+        },
+        {
+          "source": "Манифест",
+          "detail": "<receiver> com.google.android.libraries.youtube.upload.service.UploadsBootReceiver · запуск при загрузке"
+        },
+        {
+          "source": "Манифест",
+          "detail": "<receiver> com.google.android.libraries.notifications.platform.entrypoints.restart.RestartReceiver · exported · запуск при загрузке"
+        },
+        {
+          "source": "Манифест",
+          "detail": "<receiver> com.google.android.libraries.youtube.mdx.background.MdxBackgroundScanBootReceiver · запуск при загрузке"
+        },
+        {
+          "source": "Манифест",
+          "detail": "<receiver> com.google.android.libraries.youtube.mdx.notification.continueontv.ContinueWatchingOnTvNotificationBroadcastReceiver · запуск при загрузке"
+        }
+      ]
+    },
+    {
+      "ruleId": "CAMERA_ACCESS",
+      "title": "Камера",
+      "description": "Доступ к камере.",
+      "category": "Слежка",
+      "combination": false,
+      "baseWeight": 3,
+      "confidence": 1,
+      "effectiveWeight": 0.75,
+      "mitigations": [
+        "Подпись APK проверена и совпадает с доверенным эталоном происхождения (×0.25)"
+      ],
+      "evidence": [
+        {
+          "source": "Манифест",
+          "detail": "uses-permission android.permission.CAMERA"
+        }
+      ]
+    },
+    {
+      "ruleId": "CLIPBOARD_READ",
+      "title": "Чтение буфера обмена",
+      "description": "Код читает буфер обмена (там бывают пароли и адреса кошельков).",
+      "category": "Сбор данных",
+      "combination": false,
+      "baseWeight": 3,
+      "confidence": 1,
+      "effectiveWeight": 0.75,
+      "mitigations": [
+        "Подпись APK проверена и совпадает с доверенным эталоном происхождения (×0.25)"
+      ],
+      "evidence": [
+        {
+          "source": "classes.dex, classes4.dex",
+          "detail": "android.content.ClipboardManager.getPrimaryClip() — Чтение буфера обмена"
+        }
+      ]
+    },
+    {
+      "ruleId": "LOCATION_ANY",
+      "title": "Геолокация",
+      "description": "Доступ к местоположению.",
+      "category": "Слежка",
+      "combination": false,
+      "baseWeight": 3,
+      "confidence": 1,
+      "effectiveWeight": 0.75,
+      "mitigations": [
+        "Подпись APK проверена и совпадает с доверенным эталоном происхождения (×0.25)"
+      ],
+      "evidence": [
+        {
+          "source": "Манифест",
+          "detail": "uses-permission android.permission.ACCESS_FINE_LOCATION"
+        },
+        {
+          "source": "Манифест",
+          "detail": "uses-permission android.permission.ACCESS_COARSE_LOCATION"
+        }
+      ]
+    },
+    {
+      "ruleId": "HIDE_ICON_API",
+      "title": "Переключение компонентов",
+      "description": "Код включает или отключает компоненты; если это значок запуска, приложение может скрыть его.",
+      "category": "Скрытый автозапуск",
+      "combination": false,
+      "baseWeight": 6,
+      "confidence": 0.4,
+      "effectiveWeight": 0.6,
+      "mitigations": [
+        "Подпись APK проверена и совпадает с доверенным эталоном происхождения (×0.25)"
+      ],
+      "evidence": [
+        {
+          "source": "classes.dex, classes2.dex, classes3.dex, classes4.dex, classes5.dex",
+          "detail": "android.content.pm.PackageManager.setComponentEnabledSetting() — Включение/отключение компонентов (часто — скрытие иконки)"
+        }
+      ]
+    }
+  ],
+  "recommendations": [
+    "Явных угроз не найдено. Статический анализ не гарантирует безопасность — скачивайте приложения из проверенных источников."
+  ],
+  "limitations": [],
+  "sections": [
+    {
+      "id": "file",
+      "title": "Файл",
+      "items": [
+        {
+          "title": "Имя",
+          "value": "YouTube.apk",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "Размер",
+          "value": "139.0 МБ",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "SHA-256",
+          "value": "34c742e2eb2f8a9d61024aaf2ed1ca400a6f33c8d97b793c2d4211211830b895",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "Полнота анализа",
+          "value": "100%",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "Версия анализатора",
+          "value": "0.3.0",
+          "emphasis": "NORMAL"
+        }
+      ]
+    },
+    {
+      "id": "package",
+      "title": "Приложение",
+      "items": [
+        {
+          "title": "Пакет",
+          "value": "com.google.android.youtube",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "Версия",
+          "value": "20.10.41 (1553337840)",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "Min SDK",
+          "value": "26 (Android 8.0)",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "Target SDK",
+          "value": "35 (Android 15)",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "Класс Application",
+          "value": "com.google.android.apps.youtube.app.YouTubeTikTokRoot_Application",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "Резервное копирование данных",
+          "value": "разрешено",
+          "emphasis": "NORMAL"
+        }
+      ]
+    },
+    {
+      "id": "permissions",
+      "title": "Разрешения (48)",
+      "items": [
+        {
+          "title": "GET_ACCOUNTS",
+          "value": "Утечка данных",
+          "emphasis": "WARNING"
+        },
+        {
+          "title": "READ_CONTACTS",
+          "value": "Утечка данных",
+          "emphasis": "WARNING"
+        },
+        {
+          "title": "READ_PHONE_STATE",
+          "value": "Утечка данных",
+          "emphasis": "WARNING"
+        },
+        {
+          "title": "RECEIVE_BOOT_COMPLETED",
+          "value": "Автозапуск при загрузке",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "CAMERA",
+          "value": "Камера и микрофон",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "ACCESS_FINE_LOCATION",
+          "value": "Геолокация",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "ACCESS_COARSE_LOCATION",
+          "value": "Геолокация",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "RECORD_AUDIO",
+          "value": "Камера и микрофон",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "READ_MEDIA_VISUAL_USER_SELECTED",
+          "value": null,
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "INTERNET",
+          "value": "Сетевой доступ",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "ACCESS_NETWORK_STATE",
+          "value": "Сетевой доступ",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "ACCESS_WIFI_STATE",
+          "value": "Сетевой доступ",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "WRITE_EXTERNAL_STORAGE",
+          "value": "Файловое хранилище",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "READ_MEDIA_IMAGES",
+          "value": null,
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "READ_MEDIA_VIDEO",
+          "value": null,
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "MANAGE_DOCUMENTS",
+          "value": null,
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.providers.gsf.permission.READ_GSERVICES",
+          "value": null,
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.c2dm.permission.RECEIVE",
+          "value": null,
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "WAKE_LOCK",
+          "value": "Вибрация и пробуждение",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "NFC",
+          "value": null,
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "FOREGROUND_SERVICE_CAMERA",
+          "value": null,
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "FOREGROUND_SERVICE_MEDIA_PROJECTION",
+          "value": null,
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "FOREGROUND_SERVICE_MICROPHONE",
+          "value": null,
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "VIBRATE",
+          "value": "Вибрация и пробуждение",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.gms.permission.AD_ID_NOTIFICATION",
+          "value": null,
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.gms.permission.AD_ID",
+          "value": null,
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.youtube.permission.C2D_MESSAGE",
+          "value": null,
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "GET_PACKAGE_SIZE",
+          "value": null,
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "FOREGROUND_SERVICE",
+          "value": null,
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "FOREGROUND_SERVICE_DATA_SYNC",
+          "value": null,
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+          "value": null,
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "RUN_USER_INITIATED_JOBS",
+          "value": null,
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "USE_FINGERPRINT",
+          "value": null,
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "USE_BIOMETRIC",
+          "value": null,
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "MODIFY_AUDIO_SETTINGS",
+          "value": null,
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "SYSTEM_ALERT_WINDOW",
+          "value": null,
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "HIGH_SAMPLING_RATE_SENSORS",
+          "value": null,
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.sec.android.provider.badge.permission.READ",
+          "value": null,
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.sec.android.provider.badge.permission.WRITE",
+          "value": null,
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.htc.launcher.permission.READ_SETTINGS",
+          "value": null,
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.htc.launcher.permission.UPDATE_SHORTCUT",
+          "value": null,
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.sonyericsson.home.permission.BROADCAST_BADGE",
+          "value": null,
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.sonymobile.home.permission.PROVIDER_INSERT_BADGE",
+          "value": null,
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "POST_NOTIFICATIONS",
+          "value": "Уведомления",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "ACCESS_ADSERVICES_ATTRIBUTION",
+          "value": null,
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "ACCESS_ADSERVICES_AD_ID",
+          "value": null,
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.youtube.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+          "value": null,
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.android.vending.BILLING",
+          "value": null,
+          "emphasis": "NORMAL"
+        }
+      ]
+    },
+    {
+      "id": "components",
+      "title": "Компоненты (145, экспортировано 40)",
+      "items": [
+        {
+          "title": "com.google.android.libraries.youtube.player.ui.mediasession.MediaButtonIntentReceiverProvider$DefaultMediaButtonIntentReceiver",
+          "value": "Receiver · exported · MEDIA_BUTTON",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "com.google.android.libraries.accountlinking.activity.AccountLinkingActivity",
+          "value": "Activity · exported · VIEW, android.intent.category.DEFAULT, android.intent.category.BROWSABLE",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.application.Shell_UrlActivity",
+          "value": "Activity · exported",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.application.Shell$UrlActivity",
+          "value": "Activity-alias · exported",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": ".UrlActivity",
+          "value": "Activity-alias · exported · VIEW, android.media.action.MEDIA_PLAY_FROM_SEARCH",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.application.Shell_ResultsActivity",
+          "value": "Activity · exported",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.application.Shell$ResultsActivity",
+          "value": "Activity-alias · exported · SEARCH, MEDIA_SEARCH",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.application.Shell_MediaSearchActivity",
+          "value": "Activity · exported · android.media.action.MEDIA_PLAY_FROM_SEARCH",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.application.Shell$MediaSearchActivity",
+          "value": "Activity-alias · exported",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.application.Shell_UploadActivity",
+          "value": "Activity · exported · com.google.android.youtube.intent.action.UPLOAD, SEND",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": ".UploadIntentHandlingActivity",
+          "value": "Activity-alias · exported",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.application.Shell$UploadActivity",
+          "value": "Activity-alias · exported",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.application.Shell_MultipleUploadsActivity",
+          "value": "Activity · exported · SEND_MULTIPLE",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.application.Shell_LiveCreationActivity",
+          "value": "Activity · exported · com.google.android.youtube.intent.action.CREATE_LIVE_STREAM",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.application.Shell$LiveCreationActivity",
+          "value": "Activity-alias · exported",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.application.Shell_SettingsActivity",
+          "value": "Activity · exported · MAIN",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.application.Shell$SettingsActivity",
+          "value": "Activity-alias · exported",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": ".ManageNetworkUsageActivity",
+          "value": "Activity-alias · exported · отключён · MANAGE_NETWORK_USAGE",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.application.backup.PackageReplacedReceiver",
+          "value": "Receiver · exported (по умолчанию) · MY_PACKAGE_REPLACED",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.extensions.mediabrowser.impl.MainAppMediaBrowserService",
+          "value": "Service · exported · android.media.browse.MediaBrowserService",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.application.Shell_HomeActivity",
+          "value": "Activity-alias · exported",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": ".HomeActivity",
+          "value": "Activity-alias · exported",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": ".app.application.Shell$HomeActivity",
+          "value": "Activity-alias · exported",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": ".app.honeycomb.Shell$HomeActivity",
+          "value": "Activity-alias · exported · MAIN, com.google.android.youtube.action.open.search, com.google.android.youtube.action.open.subscriptions, com.google.android.youtube.action.open.shorts",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.watchwhile.WatchWhileActivity",
+          "value": "Activity-alias · exported · SEARCH, com.google.android.apps.wellbeing.VIEW_APP_USAGE, com.google.android.apps.wellbeing.action.VIEW_WIND_DOWN_STATE_CONFIGURATION_SETTINGS",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.WatchWhileActivity",
+          "value": "Activity-alias · exported",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "com.google.android.libraries.notifications.entrypoints.blockstatechanged.BlockStateChangedReceiver",
+          "value": "Receiver · exported · android.app.action.APP_BLOCK_STATE_CHANGED, android.app.action.NOTIFICATION_CHANNEL_BLOCK_STATE_CHANGED, android.app.action.NOTIFICATION_CHANNEL_GROUP_BLOCK_STATE_CHANGED",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "com.google.android.libraries.notifications.platform.entrypoints.accountchanged.AccountChangedReceiver",
+          "value": "Receiver · exported · android.accounts.LOGIN_ACCOUNTS_CHANGED",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "com.google.android.libraries.notifications.platform.entrypoints.localechanged.LocaleChangedReceiver",
+          "value": "Receiver · exported · LOCALE_CHANGED",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "com.google.android.libraries.notifications.platform.entrypoints.restart.RestartReceiver",
+          "value": "Receiver · exported · BOOT_COMPLETED",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "com.google.android.libraries.notifications.platform.entrypoints.timezonechanged.TimezoneChangedReceiver",
+          "value": "Receiver · exported · TIMEZONE_CHANGED",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "com.google.android.libraries.notifications.platform.entrypoints.update.UpdateReceiver",
+          "value": "Receiver · exported · MY_PACKAGE_REPLACED",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "com.google.android.libraries.phenotype.client.stable.AccountRemovedBroadcastReceiver",
+          "value": "Receiver · exported · android.accounts.action.ACCOUNT_REMOVED",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "com.google.android.libraries.phenotype.client.stable.PhenotypeUpdateBackgroundBroadcastReceiver",
+          "value": "Receiver · exported · защищён: com.google.android.gms.permission.PHENOTYPE_UPDATE_BROADCAST · com.google.android.gms.phenotype.UPDATE",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.social.licenses.LicenseMenuActivity",
+          "value": "Activity · exported",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "com.google.android.libraries.youtube.account.service.AccountsChangedReceiver",
+          "value": "Receiver · exported · android.accounts.LOGIN_ACCOUNTS_CHANGED",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "com.google.android.libraries.youtube.common.locale.LocaleChangedBroadcastReceiver",
+          "value": "Receiver · exported · LOCALE_CHANGED",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "com.google.cardboard.sdk.HeadsetDetectionActivity",
+          "value": "Activity · exported · android.nfc.action.NDEF_DISCOVERED",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "com.google.firebase.iid.FirebaseInstanceIdReceiver",
+          "value": "Receiver · exported · защищён: com.google.android.c2dm.permission.SEND · com.google.android.c2dm.intent.RECEIVE",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "androidx.work.impl.background.systemjob.SystemJobService",
+          "value": "Service · exported · защищён: BIND_JOB_SERVICE",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "androidx.work.impl.diagnostics.DiagnosticsReceiver",
+          "value": "Receiver · exported · защищён: DUMP · androidx.work.diagnostics.REQUEST_DIAGNOSTICS",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.youtube.player.features.gl.vr.VrWelcomeActivity",
+          "value": "Activity",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.mdi.download.foreground.sting.ForegroundDownloadService",
+          "value": "Service",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.youtube.offline.transfer.service.OfflineKeepAliveService",
+          "value": "Service",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.youtube.upload.service.UploadService",
+          "value": "Service",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.youtube.upload.service.UploadsBootReceiver",
+          "value": "Receiver · отключён · BOOT_COMPLETED",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.youtube.player.background.service.BackgroundPlayerService",
+          "value": "Service",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.youtube.edit.gallery.GalleryActivity",
+          "value": "Activity",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.youtube.account.image.CropActivity",
+          "value": "Activity",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.extensions.posts.creation.image.ImageGalleryActivity",
+          "value": "Activity",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "androidx.lifecycle.ProcessLifecycleOwnerInitializer",
+          "value": "Provider · отключён · authorities: com.google.android.youtube.lifecycle-trojan",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.youtube.notification.NotificationInteractionBroadcastReceiver",
+          "value": "Receiver",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.youtube.notification.push.optoutdialog.NotificationOptOutDialogActivity",
+          "value": "Activity",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.phenotype.registration.PhenotypeMetadataHolderService",
+          "value": "Service · отключён · com.google.android.libraries.phenotype.registration.PhenotypeMetadataHolderService",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.play.core.common.PlayCoreDialogWrapperActivity",
+          "value": "Activity",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.play.core.missingsplits.PlayCoreMissingSplitsActivity",
+          "value": "Activity · отключён",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": ".InternalUrlActivity",
+          "value": "Activity-alias",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.application.upgrade.NewVersionAvailableActivity",
+          "value": "Activity",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.common.devicecapabilities.devicecapabilitytest.GlCapabilityCheckService",
+          "value": "Service · TEST",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.common.devicecapabilities.devicecapabilitytest.XenoCapabilityCheckService",
+          "value": "Service · TEST",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.common.devicecapabilities.devicecapabilitytest.MediaEngineCapabilityCheckService",
+          "value": "Service · TEST",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.common.notification.FcmMessageListenerService",
+          "value": "Service · com.google.firebase.MESSAGING_EVENT",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.common.util.MainAppFileProviderCompat",
+          "value": "Provider · authorities: com.google.android.youtube.fileprovider",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.extensions.creationmodes.main.CreationModesActivity",
+          "value": "Activity",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.extensions.posts.creation.PostsCreationActivity",
+          "value": "Activity",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.extensions.reel.creation.shorts.activity.ShortsCreationActivity",
+          "value": "Activity",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.extensions.upload.EditVideoActivity",
+          "value": "Activity",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.extensions.upload.UploadActivity",
+          "value": "Activity · com.google.android.youtube.intent.action.INTERNAL_UPLOAD, com.google.android.youtube.intent.action.ON_ACTIVITY_RESULT_UPLOAD",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.playlist.customthumbnail.CustomThumbnailCreationActivity",
+          "value": "Activity",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.playlist.customthumbnail.generatedthumbnail.GeneratedThumbnailActivity",
+          "value": "Activity",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.search.suggest.YouTubeSuggestionProvider",
+          "value": "Provider · authorities: com.google.android.youtube.SuggestionProvider",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.search.voice.VoiceSearchActivity",
+          "value": "Activity",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.search.voice.VoiceSearchActivityV2",
+          "value": "Activity",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.settings.datasaving.DataSavingSettingsActivity",
+          "value": "Activity · com.google.android.apps.youtube.app.settings.datasaving.DataSavingSettings",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.settings.offline.activity.SmartDownloadsStorageControlsActivity",
+          "value": "Activity",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.settings.SettingsActivity",
+          "value": "Activity",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.settings.videoquality.VideoQualitySettingsActivity",
+          "value": "Activity · com.google.android.apps.youtube.app.settings.videoquality.VideoQualitySettings",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.vr.LaunchYouTubeVrActivity",
+          "value": "Activity",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.watchwhile.MainActivity",
+          "value": "Activity",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.application.InternalShell_HomeActivity",
+          "value": "Activity-alias",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.watchwhile.InternalMainActivity",
+          "value": "Activity-alias",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.webviewfallback.WebViewFallbackActivity",
+          "value": "Activity",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.widget.YtQuickActionsWidgetProvider",
+          "value": "Receiver · android.appwidget.action.APPWIDGET_UPDATE",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.apps.youtube.app.widget.YtSearchWidgetProvider",
+          "value": "Receiver · android.appwidget.action.APPWIDGET_UPDATE",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.gms.gmscompliance.ui.UncertifiedDeviceActivity",
+          "value": "Activity",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.gms.common.api.GoogleApiActivity",
+          "value": "Activity",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.gms.measurement.AppMeasurementReceiver",
+          "value": "Receiver",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.gms.measurement.AppMeasurementService",
+          "value": "Service",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.gms.measurement.AppMeasurementJobService",
+          "value": "Service · защищён: BIND_JOB_SERVICE",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.firebase.components.ComponentDiscoveryService",
+          "value": "Service",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.directboot.DirectBootHelperService",
+          "value": "Service · отключён",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.families.FamilyActivity",
+          "value": "Activity",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "android.support.v7.app.AppLocalesMetadataHolderService",
+          "value": "Service · отключён",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.mlkit.common.internal.MlKitInitProvider",
+          "value": "Provider · authorities: com.google.android.youtube.mlkitinitprovider",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.mlkit.common.internal.MlKitComponentDiscoveryService",
+          "value": "Service",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.notifications.entrypoints.scheduled.ScheduledTaskService",
+          "value": "Service · защищён: BIND_JOB_SERVICE",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.notifications.entrypoints.systemtray.SystemTrayBroadcastReceiver",
+          "value": "Receiver",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.notifications.entrypoints.systemtray.SystemTrayActivity",
+          "value": "Activity",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.notifications.platform.executor.impl.GnpExecutorApiService",
+          "value": "Service",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.onegoogle.accountmanagement.AddAccountActivity",
+          "value": "Activity",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.parenttools.youtube.ParentToolsActivity",
+          "value": "Activity",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.performance.primes.transmitter.LifeboatReceiver",
+          "value": "Receiver",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.android.billingclient.api.ProxyBillingActivity",
+          "value": "Activity",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.android.billingclient.api.ProxyBillingActivityV2",
+          "value": "Activity",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.social.licenses.LicenseActivity",
+          "value": "Activity",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.user.profile.photopicker.common.fileprovider.PhotoPickerFileProvider",
+          "value": "Provider · authorities: com.google.android.youtube.photopicker_images",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.user.profile.photopicker.edit.EditActivity",
+          "value": "Activity",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.user.profile.photopicker.picker.intentonly.PhotoPickerIntentActivity",
+          "value": "Activity",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.user.profile.photopicker.picker.intentonly.webview.PhotoPickerWebViewIntentActivity",
+          "value": "Activity",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.youtube.account.linking.GalFlowActivity",
+          "value": "Activity",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.youtube.account.service.AccountsChangedJobIntentService",
+          "value": "Service · защищён: BIND_JOB_SERVICE",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.youtube.account.verification.ui.PhoneVerificationActivity",
+          "value": "Activity",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.youtube.creation.publish.ClientSideRenderingService",
+          "value": "Service",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.youtube.creation.trim.SegmentProcessingService",
+          "value": "Service",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.youtube.livecreation.screencast.ScreencastHostService",
+          "value": "Service",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.youtube.livecreation.ui.LiveCreationActivity",
+          "value": "Activity",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.youtube.mdx.background.MdxBackgroundPlaybackBroadcastReceiver",
+          "value": "Receiver",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.youtube.mdx.background.MdxBackgroundScanBootReceiver",
+          "value": "Receiver · BOOT_COMPLETED",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.youtube.mdx.manualpairing.PairWithTvActivity",
+          "value": "Activity",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "androidx.mediarouter.media.MediaTransferReceiver",
+          "value": "Receiver · отключён",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.youtube.mdx.mediaroute.service.RemotePlaybackControlsService",
+          "value": "Service",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.youtube.mdx.notification.continueontv.ContinueWatchingOnTvNotificationBroadcastReceiver",
+          "value": "Receiver · BOOT_COMPLETED",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.youtube.mdx.smartremote.MdxSmartRemoteActivity",
+          "value": "Activity",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.youtube.mdx.tvsignin.TvSignInActivity",
+          "value": "Activity",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.youtube.metadataeditor.productsticker.activity.EditProductStickerActivity",
+          "value": "Activity",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.youtube.metadataeditor.thumbnail.activity.ShortsEditThumbnailActivity",
+          "value": "Activity",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.youtube.offline.transfer.service.OfflineUserInitiatedDataTransferJobService",
+          "value": "Service · защищён: BIND_JOB_SERVICE",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.youtube.rendering.customtabs.CustomTabsReceiver",
+          "value": "Receiver",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.libraries.youtube.share.endpoint.ShareLoggingBroadcastReceiver",
+          "value": "Receiver",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.apps.tiktok.concurrent.AndroidFuturesService",
+          "value": "Service",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.apps.tiktok.concurrent.InternalForegroundService",
+          "value": "Service",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.cardboard.sdk.QrCodeCaptureActivity",
+          "value": "Activity",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.firebase.messaging.FirebaseMessagingService",
+          "value": "Service · com.google.firebase.MESSAGING_EVENT",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "android.net.http.MetaDataHolder",
+          "value": "Service · отключён",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "androidx.room.MultiInstanceInvalidationService",
+          "value": "Service",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "androidx.work.impl.background.systemalarm.SystemAlarmService",
+          "value": "Service",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "androidx.work.impl.foreground.SystemForegroundService",
+          "value": "Service",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver",
+          "value": "Receiver",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryChargingProxy",
+          "value": "Receiver · отключён · ACTION_POWER_CONNECTED, ACTION_POWER_DISCONNECTED",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryNotLowProxy",
+          "value": "Receiver · отключён · BATTERY_OKAY, BATTERY_LOW",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "androidx.work.impl.background.systemalarm.ConstraintProxy$StorageNotLowProxy",
+          "value": "Receiver · отключён · DEVICE_STORAGE_LOW, DEVICE_STORAGE_OK",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "androidx.work.impl.background.systemalarm.ConstraintProxy$NetworkStateProxy",
+          "value": "Receiver · отключён · android.net.conn.CONNECTIVITY_CHANGE",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "androidx.work.impl.background.systemalarm.RescheduleReceiver",
+          "value": "Receiver · отключён · BOOT_COMPLETED, TIME_SET, TIMEZONE_CHANGED",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "androidx.work.impl.background.systemalarm.ConstraintProxyUpdateReceiver",
+          "value": "Receiver · androidx.work.impl.background.systemalarm.UpdateProxies",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "com.google.android.build.data.PropertiesServiceHolder",
+          "value": "Service · отключён · com.google.android.build.data.Properties",
+          "emphasis": "NORMAL"
+        }
+      ]
+    },
+    {
+      "id": "signature",
+      "title": "Подпись",
+      "items": [
+        {
+          "title": "Криптографическая проверка APK",
+          "value": "подпись содержимого проверена",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "Схемы подписи",
+          "value": "v1 (JAR), v2, v3",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "Сертификат",
+          "value": "1.2.840.113549.1.9.1=#1613616e64726f696440616e64726f69642e636f6d,CN=Android,OU=Android,O=Android,L=Mountain View,ST=California,C=US",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "SHA-256 сертификата",
+          "value": "7fd2cea30c3a6022eb29419ce8f6f92ce8a4bd35b0cc879ed3cca6cbf5e9992d",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "Действителен",
+          "value": "20.01.2010 — 07.06.2037",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "Ключ",
+          "value": "RSA · 2048 бит · SHA1withRSA",
+          "emphasis": "NORMAL"
+        }
+      ]
+    },
+    {
+      "id": "code",
+      "title": "Код и чувствительные API (22)",
+      "items": [
+        {
+          "title": "DEX-файлов",
+          "value": "7",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "Классов определено",
+          "value": "44929",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "Строк просмотрено",
+          "value": "76929",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "Короткие имена классов",
+          "value": "1%",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "java.lang.Runtime.exec()",
+          "value": "Выполнение shell-команд: Запуск процессов/команд",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "java.lang.ProcessBuilder.start()",
+          "value": "Выполнение shell-команд: Запуск процессов",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "dalvik.system.DexClassLoader",
+          "value": "Динамическая загрузка кода: Загрузка DEX из файла",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "dalvik.system.PathClassLoader",
+          "value": "Динамическая загрузка кода: Загрузка кода по пути",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "java.lang.reflect.Method.invoke()",
+          "value": "Рефлексия и скрытые вызовы: Вызов метода через рефлексию",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "java.lang.Class.getDeclaredMethod()",
+          "value": "Рефлексия и скрытые вызовы: Поиск скрытых методов",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "android.hardware.camera2.CameraManager.openCamera()",
+          "value": "Камера: Доступ к камере",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "android.hardware.Camera.open()",
+          "value": "Камера: Доступ к камере (старый API)",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "android.media.AudioRecord.startRecording()",
+          "value": "Запись звука: Запись с микрофона",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "android.location.LocationManager.getLastKnownLocation()",
+          "value": "Геолокация: Последнее местоположение",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "android.view.accessibility.AccessibilityNodeInfo.performAction()",
+          "value": "Службы специальных возможностей: Нажатия в чужих окнах",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "android.content.pm.PackageManager.setComponentEnabledSetting()",
+          "value": "Скрытие/отключение компонентов: Включение/отключение компонентов (часто — скрытие иконки)",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "android.content.pm.PackageInstaller",
+          "value": "Установка/удаление приложений: Установка приложений",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "android.media.projection.MediaProjection.createVirtualDisplay()",
+          "value": "Захват экрана: Захват содержимого экрана",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "android.media.projection.MediaProjectionManager",
+          "value": "Захват экрана: Запрос записи экрана",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "android.view.WindowManager.addView()",
+          "value": "Окна поверх других приложений: Добавление окон (возможен оверлей)",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "android.content.ClipboardManager.getPrimaryClip()",
+          "value": "Буфер обмена: Чтение буфера обмена",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "android.accounts.AccountManager.getAccounts()",
+          "value": "Аккаунты и контакты: Список аккаунтов",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "javax.crypto.Cipher.getInstance()",
+          "value": "Шифрование данных: Шифрование/расшифровка",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "java.lang.System.loadLibrary()",
+          "value": "Загрузка нативных библиотек: Загрузка нативной библиотеки",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "java.lang.System.load()",
+          "value": "Загрузка нативных библиотек: Загрузка нативной библиотеки по пути",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "java.net.Socket",
+          "value": "Прямые сетевые соединения: TCP-сокеты",
+          "emphasis": "NOTICE"
+        }
+      ]
+    },
+    {
+      "id": "network",
+      "title": "Сетевые адреса (293)",
+      "items": [
+        {
+          "title": "fblitho.com",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "firebase.google.com",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "crbug.com",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "developer.android.com",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "ad.doubleclick.net",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "app-measurement.com",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "embeddedassistant.googleapis.com",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "glimitedaccount.com",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "google-analytics.com",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "googleads.g.doubleclick.net",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "accounts.google.com",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "admob-gmats.uc.r.appspot.com",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "autopush-notifications-pa.sandbox.googleapis.com",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "autopush-qual-playground-notifications-pa.sandbox.googleapis.com",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "csi.gstatic.com",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "dev-notifications-pa.corp.googleapis.com",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "google.com",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "imasdk.googleapis.com",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "m.youtube.com",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "myaccount.google.com",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "notifications-pa.googleapis.com",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "pagead2.googlesyndication.com",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "staging-notifications-pa.sandbox.googleapis.com",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "staging-qual-qa-notifications-pa.sandbox.googleapis.com",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "support.google.com",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "www.google.com",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "www.googleadservices.com",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "www.googleapis.com",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "www.gstatic.com",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "youtubei.googleapis.com",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "i.ytimg.com",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "www.youtube.com",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "youtube.com",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "github.com",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "goto.google.com",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "doubleclick.net",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "firebaseinstallations.googleapis.com",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "foo.c.youtube.com",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "foo.googlevideo.com",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "cami-youtubei.sandbox.googleapis.com",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "play.google.com",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "green-youtubei.sandbox.googleapis.com",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "release-youtubei.sandbox.googleapis.com",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "test-youtubei.sandbox.googleapis.com",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "upload.youtube.com",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "uytfe.sandbox.google.com",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "myphonenumbers-pa.googleapis.com",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "people-pa.googleapis.com",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "rr11---sn-5uaeznek.googlevideo.com",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "rr12---sn-5uaeznek.googlevideo.com",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "s.youtube.com",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "video.google.com",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "yt3.ggpht.com",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "yt3.googleusercontent.com",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "issuetracker.google.com",
+          "value": "classes3.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "g.co",
+          "value": "classes3.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "dashif.org",
+          "value": "classes3.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "schemas.microsoft.com",
+          "value": "classes3.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "aomedia.org",
+          "value": "classes3.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "developer.apple.com",
+          "value": "classes3.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "www.facebook.com",
+          "value": "classes3.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "www.twitter.com",
+          "value": "classes3.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "maps.googleapis.com",
+          "value": "classes3.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "time.android.com",
+          "value": "classes3.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "www.example.com",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "accountlinking-pa.googleapis.com",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "adwords.google.com",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "autopush-accountlinking-pa.googleapis.com",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "autopush-contactsui-pa.sandbox.googleapis.com",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "contactsui-pa.googleapis.com",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "dev-contactsui-pa.corp.googleapis.com",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "gmscompliance-pa.googleapis.com",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "googleapis.com",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "www.com",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "csp.withgoogle.com",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "encrypted-tbn0.gstatic.com",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "encrypted-tbn1.gstatic.com",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "encrypted-tbn2.gstatic.com",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "encrypted-tbn3.gstatic.com",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "families.youtube.com",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "fonts.gstatic.com",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "lh3.googleusercontent.com",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "lh4.googleusercontent.com",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "lh5.googleusercontent.com",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "lh6.googleusercontent.com",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "myaccount-staging.corp.google.com",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "play-lh.googleusercontent.com",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "m.google.com",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "sandbox.google.com",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "staging-accountlinking-pa.sandbox.googleapis.com",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "staging-gmscompliance-pa.sandbox.googleapis.com",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "stagingqual-accountlinking-pa.sandbox.googleapis.com",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "developers.google.com",
+          "value": "classes5.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "a1.googlevideo.com",
+          "value": "classes5.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "c.youtube.com",
+          "value": "classes5.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "suggestqueries.google.com",
+          "value": "classes5.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "redirector.googlevideo.com",
+          "value": "classes5.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "consent.google.com",
+          "value": "classes6.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "10.0.2.2",
+          "value": "локальный адрес · classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "127.0.0.1",
+          "value": "локальный адрес · classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "239.255.255.250",
+          "value": "локальный адрес · classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "255.255.255.255",
+          "value": "локальный адрес · classes5.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://fblitho.com/docs/mainconcepts/hooks-intro/#rules-for-hooks",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://fblitho.com/docs/sections/best-practices/#avoiding-indexoutofboundsexception",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://firebase.google.com/support/guides/disable-analytics",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "http://go/tiktok/dev/dagger/fragmentpeers.md#argument",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://crbug.com/388824130",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://goo.gl/NAOOOI",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://developer.android.com/guide/topics/media/issues/player-accessed-on-wrong-thread",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://developer.android.com/training/articles/direct-boot",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://accounts.google.com/AccountChooser",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://admob-gmats.uc.r.appspot.com/",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://app-measurement.com/a",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://app-measurement.com/s/d",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://autopush-notifications-pa.sandbox.googleapis.com:443",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://autopush-qual-playground-notifications-pa.sandbox.googleapis.com:443",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://csi.gstatic.com/csi",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://dev-notifications-pa.corp.googleapis.com:443",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://google.com/search?",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://googleads.g.doubleclick.net",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://googleads.g.doubleclick.net/mads/static/mad/sdk/native/native_ads.html",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://googleads.g.doubleclick.net/mads/static/mad/sdk/native/production/mraid/v3/mraid_app_banner.js",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://googleads.g.doubleclick.net/mads/static/mad/sdk/native/production/mraid/v3/mraid_app_expanded_banner.js",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://googleads.g.doubleclick.net/mads/static/mad/sdk/native/production/mraid/v3/mraid_app_interstitial.js",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://googleads.g.doubleclick.net/mads/static/mad/sdk/native/production/sdk-core-v40-impl.html",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://imasdk.googleapis.com/admob/sdkloader/native_video.html",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://m.youtube.com",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://myaccount.google.com/?pageId=%s&utm_source=YouTubeAndroid&utm_medium=act&hl=%s",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://notifications-pa.googleapis.com:443",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://pagead2.googlesyndication.com/pagead/ping?e=2&f=1",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://staging-notifications-pa.sandbox.googleapis.com:443",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://staging-qual-qa-notifications-pa.sandbox.googleapis.com:443",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://support.google.com/youtube/answer/6141269",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://support.google.com/youtube/answer/6307365",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.google.com",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.google.com/dfp/debugSignals",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.google.com/dfp/inAppPreview",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.google.com/dfp/linkDevice",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.google.com/dfp/sendDebugData",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.googleadservices.com/pagead/conversion/app/deeplink?id_type=adid&sdk_version=%s&rdid=%s&bundleid=%s&retry=%s",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.googleapis.com/auth/accounts.reauth",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.googleapis.com/auth/assistant-sdk-prototype",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.gstatic.com/youtube/img/identity/auth_error.png",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://youtubei.googleapis.com/generate_204",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.googleapis.com/auth/notifications",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.googleapis.com/auth/photos.image.readonly",
+          "value": "classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "http://go/tiktok-futures#limitations",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "http://go/tiktok/dev/dataservice/subscriptionmixin#best-practices",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://firebase.google.com/support/privacy/init-options",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://github.com/ReactiveX/RxJava/wiki/Plugins",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://goto.google.com/cmdprops-android",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "http://go/tiktok-tracing",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "http://go/tiktok-conformance-violations/TRACE_PROPAGATION_FOR_START_ACTIVITY",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "http://127.0.0.1:8787",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "http://cami-youtubei.sandbox.googleapis.com",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "http://play.google.com/store/apps/details?id=",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://%s/%s/%s",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://accounts.google.com",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://github.com/google/gson/blob/main/Troubleshooting.md#",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://green-youtubei.sandbox.googleapis.com",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://release-youtubei.sandbox.googleapis.com",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://support.google.com/youtube/answer/7640706?hl=%@",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://test-youtubei.sandbox.googleapis.com",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://upload.youtube.com/upload/youtubei",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://uytfe.sandbox.google.com",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.googleapis.com/auth/identity.lateimpersonation",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.googleapis.com/auth/youtube",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.googleapis.com/auth/youtube.force-ssl",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.youtube.com",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.youtube.com/csi_204",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.youtube.com/error_204",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://youtubei.googleapis.com",
+          "value": "classes2.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://play.google.com/apps/launch",
+          "value": "classes3.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://developer.android.com/guide/topics/media/issues/cleartext-not-permitted",
+          "value": "classes3.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://issuetracker.google.com/issues/new?component=618491&template=1257717",
+          "value": "classes3.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "http://g.co/dev/packagevisibility",
+          "value": "classes3.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "http://dashif.org/guidelines/last-segment-number",
+          "value": "classes3.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "http://dashif.org/guidelines/thumbnail_tile",
+          "value": "classes3.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "http://dashif.org/guidelines/trickmode",
+          "value": "classes3.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "http://dashif.org/thumbnail_tile",
+          "value": "classes3.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "http://schemas.microsoft.com/DRM/2007/03/protocols/AcquireLicense",
+          "value": "classes3.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://aomedia.org/emsg/ID3",
+          "value": "classes3.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://default.url",
+          "value": "classes3.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://developer.apple.com/streaming/emsg-id3",
+          "value": "classes3.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://support.google.com/nexus/answer/2840815",
+          "value": "classes3.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://support.google.com/youtube/answer/7640706",
+          "value": "classes3.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.facebook.com/sharer/sharer.php",
+          "value": "classes3.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.google.com/maps",
+          "value": "classes3.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.gstatic.com/shorts-creation-scc/images/camera/denied/shorts-declined-xhdpi.png",
+          "value": "classes3.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.gstatic.com/shorts-creation-scc/images/camera/first-time/cam-and-mic-xhdpi.png",
+          "value": "classes3.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.twitter.com/share",
+          "value": "classes3.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.youtube.com/api/lounge/screens/em",
+          "value": "classes3.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.youtube.com/watch?v=",
+          "value": "classes3.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.example.com",
+          "value": "classes3.dex · код библиотеки",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "http://go/trace/0x%X",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "http://www.com",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "http://www.example.com",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "http://youtube.com/mobile",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://accounts.google.com/AccountChooser?Email=%s&continue=",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://accounts.google.com/ListAccounts?source=consentWebView",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://csp.withgoogle.com",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://csp.withgoogle.com/",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://encrypted-tbn0.gstatic.com/",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://encrypted-tbn1.gstatic.com/",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://encrypted-tbn2.gstatic.com/",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://encrypted-tbn3.gstatic.com/",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://families.youtube.com",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://fonts.gstatic.com/",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://images",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://lh3.googleusercontent.com",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://lh3.googleusercontent.com/",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://lh3.googleusercontent.com/p/",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://lh4.googleusercontent.com/",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://lh5.googleusercontent.com/",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://lh6.googleusercontent.com/",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://m.youtube.com/",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://myaccount-staging.corp.google.com",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://myaccount.google.com/",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://myaccount.google.com/embedded/accountlinking/create",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://myaccount.google.com/embedded/accountlinking/info",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://myaccount.google.com/embedded/accountlinking/usagenotice",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://myaccount.google.com/profile-picture/past-photos?interop=standalone&opts=ppo",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://pagead2.googlesyndication.com/pagead/gen_204?id=gmob-apps",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://play-lh.googleusercontent.com/",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://play.google.com/",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://play.google.com/store/",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://support.google.com/youtube/?p=youtube_android_photo_picker",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://support.google.com/youtube/answer/7341336",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.googleapis.com/reauth/v1beta/users/%user_id%/reauthProofTokens",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.gstatic.com/",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.gstatic.com/asset.txt",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.gstatic.com/shorts-creation-scc/images/upload/denied/upload-vod-xhdpi.png",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.gstatic.com/shorts-creation-scc/images/upload/first-time/photos-and-videos-xhdpi.png",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.gstatic.com/youtube/effects/xeno/assets/common/segmentation-512x512_aimatter-2023_07_23-v5748_K15jZVXrw0UPp7HlRYz4AA.f16.tflite",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.gstatic.com/youtube/img/creator/comments/subscriptions_icon.png",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.gstatic.com/youtube/img/creator/comments/top_commenter_icon_v2.png",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.gstatic.com/youtube/img/stories/sticker_usage_exceeded_artwork.png",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.gstatic.com/youtube/kazoo/server/assets/lut_BEAM_2.png",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.gstatic.com/youtube/kazoo/server/assets/lut_BLUSH.png",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.gstatic.com/youtube/kazoo/server/assets/lut_BW_MED_CONTRAST.png",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.gstatic.com/youtube/kazoo/server/assets/lut_BW_WASHED_OUT.png",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.gstatic.com/youtube/kazoo/server/assets/lut_CHROMA_2.png",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.gstatic.com/youtube/kazoo/server/assets/lut_COPPER.png",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.gstatic.com/youtube/kazoo/server/assets/lut_CRUSH.png",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.gstatic.com/youtube/kazoo/server/assets/lut_LUX.png",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.gstatic.com/youtube/kazoo/server/assets/lut_METRO.png",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.gstatic.com/youtube/kazoo/server/assets/lut_NOIR.png",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.gstatic.com/youtube/kazoo/server/assets/lut_PALMA.png",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.gstatic.com/youtube/kazoo/server/assets/lut_POP.png",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.gstatic.com/youtube/kazoo/server/assets/lut_RASA.png",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.gstatic.com/youtube/kazoo/server/assets/lut_RETRO.png",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.gstatic.com/youtube/kazoo/server/assets/lut_SLATE.png",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.gstatic.com/youtube/kazoo/server/assets/lut_TERRA.png",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.gstatic.com/youtube/kazoo/server/assets/lut_VIBE.png",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.gstatic.com/youtube/kazoo/server/assets/lut_VIVID.png",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.gstatic.com/youtube/kazoo/server/assets/lut_VOGUE_2.png",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.gstatic.com/youtube/kazoo/server/assets/lut_WEST.png",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.gstatic.com/youtube/kazoo/server/assets/shorts/icons/",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.gstatic.com/youtube/kazoo/server/assets/stickers/day_of_week_",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.youtube.com/closeParentTools",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://youtube.com/mobile",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.googleapis.com/auth/oauth_integrations",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.googleapis.com/auth/peopleapi.readonly",
+          "value": "classes4.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://developer.android.com/reference/com/google/android/play/core/install/model/InstallErrorCode#",
+          "value": "classes5.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://developer.android.com/reference/com/google/android/play/core/review/model/ReviewErrorCode.html#",
+          "value": "classes5.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://developer.android.com/reference/com/google/android/play/core/splitinstall/model/SplitInstallErrorCode.html#",
+          "value": "classes5.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://developers.google.com/tink/faq/registration_errors",
+          "value": "classes5.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "http://go/tiktok-tracing#fixing-duplicate-trace-issues",
+          "value": "classes5.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://.*",
+          "value": "classes5.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www",
+          "value": "classes5.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://youtubei",
+          "value": "classes5.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "http://%s:%d/%s",
+          "value": "classes5.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "http://youtube.com/streaming/metadata/segment/102015",
+          "value": "classes5.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "http://youtube.com/streaming/metadata/streamer/092019",
+          "value": "classes5.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "http://youtube.com/streaming/otf/durations/112015",
+          "value": "classes5.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://accounts.google.com/o/oauth2/device/usercode?",
+          "value": "classes5.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://accounts.google.com/o/oauth2/device/usercode?pageId=none",
+          "value": "classes5.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://suggestqueries.google.com",
+          "value": "classes5.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://suggestqueries.google.com/complete/search?ds=yt&oe=UTF-8&xssi=t",
+          "value": "classes5.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://support.google.com/youtube/answer/2474026",
+          "value": "classes5.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://support.google.com/youtube/answer/3230451",
+          "value": "classes5.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://support.google.com/youtube/answer/6308116",
+          "value": "classes5.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.gstatic.com/youtube/effects/swazzle/green_screen/default_background_1.png",
+          "value": "classes5.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.youtube.com/api/lounge",
+          "value": "classes5.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.youtube.com/api/loungedev",
+          "value": "classes5.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.youtube.com/api/loungesandbox",
+          "value": "classes5.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.youtube.com/api/loungestaging",
+          "value": "classes5.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://www.youtube.com/api/stats/atr?ns=yt&ver=2",
+          "value": "classes5.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://crbug.com/581399",
+          "value": "classes6.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://github.com/ReactiveX/RxJava/wiki/What",
+          "value": "classes6.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://github.com/ReactiveX/RxJava/wiki/Error-Handling",
+          "value": "classes6.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "https://consent.google.com/signedin/embedded/landing",
+          "value": "classes6.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "HTTP://WEBADDRESS.ELIDED",
+          "value": "classes6.dex · код библиотеки",
+          "emphasis": "NORMAL"
+        }
+      ]
+    },
+    {
+      "id": "strings",
+      "title": "Подозрительные строки (9)",
+      "items": [
+        {
+          "title": "Faster debug mode event logging enabled. To disable, run:\n  adb shell setprop debug.firebase.analytics.app .none.",
+          "value": "команда · classes.dex",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "To enable debug logging run: adb shell setprop log.tag.FA VERBOSE",
+          "value": "команда · classes.dex",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "To enable faster debug mode event logging run:\n  adb shell setprop debug.firebase.analytics.app",
+          "value": "команда · classes.dex",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "Account error triggered too many times in the same call chain, the app is likely trapped in an infinite loop. This is likely an app bug where the onNoAccountAvailable method is triggering the account error again. Please check the preceding log in logcat to",
+          "value": "команда · classes2.dex",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "su",
+          "value": "команда · classes5.dex",
+          "emphasis": "NOTICE"
+        },
+        {
+          "title": "content://com.google.android.gms.phenotype/",
+          "value": "content URI · classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "content://com.google.android.gsf.gservices",
+          "value": "content URI · classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "content://com.google.android.gsf.gservices/prefix",
+          "value": "content URI · classes.dex",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "content://com.sec.badge/apps",
+          "value": "content URI · classes2.dex",
+          "emphasis": "NORMAL"
+        }
+      ]
+    },
+    {
+      "id": "contents",
+      "title": "Содержимое и нативный код",
+      "items": [
+        {
+          "title": "ABI",
+          "value": "x86_64",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "libGfxPluginCardboard_only_gles2.so",
+          "value": "117.1 КБ",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "libaffinityconfigurator.so",
+          "value": "333.9 КБ",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "libannexbtoavcc.so",
+          "value": "18.0 КБ",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "libavif_android.so",
+          "value": "1.7 МБ",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "libcardboard_sdk_jni.so",
+          "value": "133.1 КБ",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "libcronet.134.0.6986.0.so",
+          "value": "6.6 МБ",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "libdav1dJNI.so",
+          "value": "1.5 МБ",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "libdrishti_jni_native.so",
+          "value": "18.1 КБ",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "libelements.so",
+          "value": "18.2 КБ",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "libelements2.so",
+          "value": "18.1 КБ",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "libenvoy_jni.so",
+          "value": "18.1 КБ",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "libfaceviewer_jni_native.so",
+          "value": "18.1 КБ",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "libfilterframework_jni.so",
+          "value": "67.2 КБ",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "libframesequence.so",
+          "value": "308.7 КБ",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "libgoogle3.so",
+          "value": "55.1 МБ",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "libgvr_audio.so",
+          "value": "887.7 КБ",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "libimage_processing_util_jni.so",
+          "value": "47.7 КБ",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "libjingle_peerconnection_so.so",
+          "value": "18.1 КБ",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "libmemorymappedbufferjni.so",
+          "value": "18.3 КБ",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "libnative_crash_handler_jni.so",
+          "value": "34.9 КБ",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "libnative_deps.so",
+          "value": "34.8 КБ",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "libnativecrashdetectorutil.so",
+          "value": "18.1 КБ",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "libopusV2JNI.so",
+          "value": "131.3 КБ",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "libresampler.so",
+          "value": "399.3 КБ",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "libsurface_util_jni.so",
+          "value": "4.8 КБ",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "libvpx.so",
+          "value": "451.8 КБ",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "libvpxV2JNI.so",
+          "value": "51.3 КБ",
+          "emphasis": "NORMAL"
+        },
+        {
+          "title": "Записей в архиве",
+          "value": "12662",
+          "emphasis": "NORMAL"
+        }
+      ]
+    }
+  ],
+  "aiExplanation": null,
+  "reputation": null
+}

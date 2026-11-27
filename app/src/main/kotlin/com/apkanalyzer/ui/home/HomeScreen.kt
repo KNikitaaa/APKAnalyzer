@@ -6,6 +6,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -167,12 +169,7 @@ private fun HomeContent(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Spacer(Modifier.height(4.dp))
-            Text(stringResource(R.string.home_title), style = MaterialTheme.typography.headlineLarge, modifier = Modifier.semantics { heading() })
-            Text(
-                stringResource(R.string.home_subtitle),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            HomeHero()
             Spacer(Modifier.height(4.dp))
 
             AppCard {
@@ -180,14 +177,11 @@ private fun HomeContent(
                     SectionTitle(stringResource(R.string.home_sources_title))
                     Text(stringResource(R.string.home_sources_hint), style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = useVirusTotal, onCheckedChange = onVirusTotalChange)
-                        Text(stringResource(R.string.home_source_vt), modifier = Modifier.clickable { onVirusTotalChange(!useVirusTotal) })
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = useAi, onCheckedChange = onAiChange)
-                        Text(stringResource(R.string.home_source_ai), modifier = Modifier.clickable { onAiChange(!useAi) })
-                    }
+                    SourceChoice(stringResource(R.string.home_source_vt), stringResource(R.string.home_source_vt_detail),
+                        useVirusTotal, onVirusTotalChange)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                    SourceChoice(stringResource(R.string.home_source_ai), stringResource(R.string.home_source_ai_detail),
+                        useAi, onAiChange)
                 }
             }
 
@@ -229,6 +223,41 @@ private fun HomeContent(
             Spacer(Modifier.height(4.dp))
             IconLine(R.drawable.ic_lock, stringResource(R.string.home_privacy))
         }
+    }
+}
+
+@Composable
+private fun HomeHero() {
+    val colors = MaterialTheme.colorScheme
+    Surface(shape = MaterialTheme.shapes.extraLarge, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.background(Brush.linearGradient(listOf(colors.primaryContainer, colors.secondaryContainer)))
+            .padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                IconBubble(R.drawable.ic_shield, colors.onPrimaryContainer, colors.surface.copy(alpha = 0.55f), size = 40.dp)
+                Text(stringResource(R.string.home_local_badge), style = MaterialTheme.typography.labelLarge,
+                    color = colors.onPrimaryContainer)
+            }
+            Text(stringResource(R.string.home_title), style = MaterialTheme.typography.headlineMedium,
+                color = colors.onPrimaryContainer, modifier = Modifier.semantics { heading() })
+            Text(stringResource(R.string.home_subtitle), style = MaterialTheme.typography.bodyMedium,
+                color = colors.onPrimaryContainer.copy(alpha = 0.8f))
+            HorizontalDivider(color = colors.onPrimaryContainer.copy(alpha = 0.15f))
+            Text(stringResource(R.string.home_hero_detail), style = MaterialTheme.typography.labelMedium,
+                color = colors.onPrimaryContainer)
+        }
+    }
+}
+
+@Composable
+private fun SourceChoice(title: String, detail: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().toggleable(value = checked, role = Role.Checkbox, onValueChange = onChange)
+        .padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(title, style = MaterialTheme.typography.titleSmall)
+            Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Checkbox(checked = checked, onCheckedChange = null)
     }
 }
 

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -25,6 +26,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -89,6 +91,7 @@ fun InstalledAppsRoute(onBack: () -> Unit, onAnalyze: (String) -> Unit) {
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
+                SystemAppsChoice(state.query.includeSystem, vm::setIncludeSystem)
                 Row(
                     Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -100,11 +103,6 @@ fun InstalledAppsRoute(onBack: () -> Unit, onAnalyze: (String) -> Unit) {
                             label = { Text(sort.labelRu) },
                         )
                     }
-                    FilterChip(
-                        selected = state.query.includeSystem,
-                        onClick = { vm.setIncludeSystem(!state.query.includeSystem) },
-                        label = { Text(stringResource(R.string.installed_show_system)) },
-                    )
                 }
                 if (!state.seesAllPackages) {
                     InfoCard(
@@ -148,6 +146,22 @@ fun InstalledAppsRoute(onBack: () -> Unit, onAnalyze: (String) -> Unit) {
                 }
             }
         }
+    }
+}
+
+@Composable
+internal fun SystemAppsChoice(includeSystem: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().toggleable(value = includeSystem, role = Role.Switch, onValueChange = onChange)
+            .padding(vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.installed_show_system), style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.installed_system_detail), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Switch(checked = includeSystem, onCheckedChange = null)
     }
 }
 

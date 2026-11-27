@@ -4,6 +4,11 @@
 
     <!-- Главная -->
     <string name="home_title">Проверка приложений</string>
+    <string name="home_local_badge">Локальная защита · без запуска APK</string>
+    <string name="installed_system_detail">Предустановленные приложения тоже можно проверить</string>
+    <string name="home_hero_detail">Подпись · разрешения · код · сетевые признаки</string>
+    <string name="home_source_vt_detail">В сервис отправится только хеш файла</string>
+    <string name="home_source_ai_detail">Модель получит факты после вашего согласия</string>
     <string name="home_subtitle">Узнайте, что APK умеет делать, прежде чем ставить его на телефон.</string>
     <string name="home_pick_apk">Проверить APK-файл</string>
     <string name="home_installed">Установленные приложения</string>

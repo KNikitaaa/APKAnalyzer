@@ -6,6 +6,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -33,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -46,6 +49,7 @@ import com.apkanalyzer.R
 import com.apkanalyzer.domain.model.RiskLevel
 import com.apkanalyzer.report.ReportDocument
 import com.apkanalyzer.report.ReportFinding
+import com.apkanalyzer.rules.SignerVerdict
 import com.apkanalyzer.ui.components.AppCard
 import com.apkanalyzer.ui.components.ScoreDial
 import com.apkanalyzer.ui.components.SectionTitle
@@ -80,33 +84,40 @@ fun RiskCard(doc: ReportDocument) {
                     Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(20.dp),
-                modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = a11y },
-            ) {
-                ScoreDial(
-                    score = if (insufficient) 0 else risk.score,
-                    color = accent,
-                    showValue = !insufficient,
-                    modifier = Modifier.size(128.dp),
-                ) {
+            BoxWithConstraints {
+            val stack = maxWidth < 300.dp || LocalDensity.current.fontScale > 1.15f
+            val dial: @Composable () -> Unit = {
+                ScoreDial(score = if (insufficient) 0 else risk.score, color = accent,
+                    showValue = !insufficient, modifier = Modifier.size(128.dp)) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(if (insufficient) "?" else risk.score.toString(), style = MaterialTheme.typography.displayMedium, color = accent)
                         Text(stringResource(R.string.risk_of_100), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        risk.labelRu,
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = accent,
-                        modifier = Modifier.semantics { heading() },
-                    )
+            }
+            val summary: @Composable () -> Unit = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(risk.labelRu, style = MaterialTheme.typography.headlineSmall, color = accent,
+                        modifier = Modifier.semantics { heading() })
                     Text(risk.reasonRu, style = MaterialTheme.typography.bodyMedium)
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (stack) {
+                Column(verticalArrangement = Arrangement.spacedBy(16.dp),
+                    modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = a11y }) {
+                    dial()
+                    summary()
+                }
+            } else Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(20.dp),
+                modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = a11y },
+            ) {
+                dial()
+                Box(Modifier.weight(1f)) { summary() }
+            }
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 val chip = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f)
                 Tag(stringResource(R.string.risk_rules_tag, doc.rulesVersion), MaterialTheme.colorScheme.onSurfaceVariant, chip)
                 Tag(stringResource(R.string.risk_coverage_tag, (risk.coverage * 100).toInt()), MaterialTheme.colorScheme.onSurfaceVariant, chip)
@@ -115,11 +126,30 @@ fun RiskCard(doc: ReportDocument) {
                 Text("Локальная оценка: ${local.labelRu}, ${local.score}/100. Итог уточнён выбранными источниками.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Text(doc.identityReasonRu, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            IdentitySummary(doc)
             doc.sourceDecisions.forEach { decision ->
                 Text("${decision.source}: " + (if (decision.applied) "учтено. " else "без поправки. ") + decision.reasonRu,
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+        }
+    }
+}
+
+/** Identity and behavior are separate claims: a valid developer signature can coexist with risk. */
+@Composable
+private fun IdentitySummary(doc: ReportDocument) {
+    val publicKey = doc.findings.any { it.ruleId == "AOSP_TEST_KEY" || it.ruleId == "DEBUG_CERTIFICATE" }
+    val title = when {
+        publicKey -> "Тестовая подпись"
+        doc.signerVerdict == SignerVerdict.OFFICIAL -> "Подпись разработчика подтверждена"
+        doc.signerVerdict == SignerVerdict.VERIFIED_REPOSITORY -> "Подпись F-Droid подтверждена"
+        doc.signerVerdict == SignerVerdict.MISMATCH -> "Подпись отличается от эталона"
+        else -> "Происхождение не подтверждено"
+    }
+    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surface.copy(alpha = .7f)) {
+        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
+            Text(doc.identityReasonRu, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

@@ -20,6 +20,8 @@ captures/
 # Системные
 .DS_Store
 Thumbs.db
+__pycache__/
+*.pyc
 
 # Локальные артефакты проверки
 samples/**/*.apk

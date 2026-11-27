@@ -62,6 +62,40 @@ class EvaluationTest {
     }
 
     @Test
+    fun provenanceSeparatesSyntheticDetectionFromRealMalwareClaims() {
+        val report = EvaluationReport("test", "test", listOf(
+            r(GroundTruth.MALICIOUS, RiskLevel.High).copy(kind = SampleKind.SYNTHETIC),
+            r(GroundTruth.BENIGN, RiskLevel.Low).copy(kind = SampleKind.REAL_APP),
+            r(GroundTruth.BENIGN, null).copy(kind = SampleKind.MALFORMED),
+        ))
+        assertEquals(2, report.metrics.getValue(DetectionPolicy.HIGH_ONLY).total)
+        assertTrue(report.markdown().contains("FNR на реальном вредоносном ПО не измерен"))
+        assertTrue(report.markdown().contains("SYNTHETIC · 1"))
+        assertTrue(report.markdown().contains("MALFORMED · 1"))
+    }
+
+    @Test
+    fun zeroObservedFalsePositivesDoesNotPublishZeroUncertainty() {
+        val report = EvaluationReport("test", "test", List(22) { index ->
+            r(GroundTruth.BENIGN, RiskLevel.Low).copy(name = "app-$index", kind = SampleKind.REAL_APP)
+        })
+        assertTrue(report.markdown().contains("0.0% – 14.9%"))
+    }
+
+    @Test
+    fun legacyMaliciousFolderDoesNotAutomaticallyClaimRealMalware() {
+        val root = kotlin.io.path.createTempDirectory("provenance").toFile()
+        try {
+            File(root, "malicious").mkdirs()
+            File(root, "malicious/synthetic-sms.apk").writeBytes(byteArrayOf())
+            File(root, "malicious/unclassified.apk").writeBytes(byteArrayOf())
+            val samples = LabeledSet.fromDirectory(root)
+            assertEquals(SampleKind.SYNTHETIC, samples.first { it.file.name.startsWith("synthetic") }.kind)
+            assertEquals(SampleKind.UNSPECIFIED, samples.first { it.file.name.startsWith("unclassified") }.kind)
+        } finally { root.deleteRecursively() }
+    }
+
+    @Test
     fun evaluatorAnalyzesLabeledFolders() {
         val root = kotlin.io.path.createTempDirectory("eval").toFile()
         File(root, "malicious").mkdirs()
@@ -73,6 +107,7 @@ class EvaluationTest {
         val report = Evaluator().run(LabeledSet.fromDirectory(root))
 
         assertEquals(2, report.results.size)
+        assertTrue(report.results.all { it.sha256.matches(Regex("[0-9a-f]{64}")) && it.elapsedMillis >= 0 })
         val strict = report.metrics.getValue(DetectionPolicy.HIGH_ONLY)
         assertEquals(1, strict.truePositives)
         assertEquals(1, strict.trueNegatives)

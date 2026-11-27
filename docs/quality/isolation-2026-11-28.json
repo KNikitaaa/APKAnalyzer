@@ -1,0 +1,70 @@
+[
+  {
+    "stage": "acquisition",
+    "image": "apkanalyzer-research-acquisition:2026-11-28",
+    "imageId": "sha256:6755f37c5f091f3c93d7d11eacaf19022d361efdd130dc6bca0e58d2aeef8c6f",
+    "user": "",
+    "network": "bridge",
+    "readOnlyRoot": true,
+    "capDrop": [
+      "ALL"
+    ],
+    "securityOpt": [
+      "no-new-privileges"
+    ],
+    "memoryBytes": 536870912,
+    "pids": 64,
+    "nanoCpus": 2000000000,
+    "mounts": [
+      {
+        "target": "/config/manifest.json",
+        "type": "bind",
+        "writable": false
+      },
+      {
+        "target": "/config/acquire.py",
+        "type": "bind",
+        "writable": false
+      },
+      {
+        "target": "/corpus",
+        "type": "volume",
+        "writable": true
+      }
+    ]
+  },
+  {
+    "stage": "analysis",
+    "image": "eclipse-temurin@sha256:541b08fc7f494edf14e436ff6bfb55767e4a115c87bfc547b8c5de957b58737f",
+    "imageId": "sha256:541b08fc7f494edf14e436ff6bfb55767e4a115c87bfc547b8c5de957b58737f",
+    "user": "65534:65534",
+    "network": "none",
+    "readOnlyRoot": true,
+    "capDrop": [
+      "ALL"
+    ],
+    "securityOpt": [
+      "no-new-privileges"
+    ],
+    "memoryBytes": 2147483648,
+    "pids": 64,
+    "nanoCpus": 2000000000,
+    "mounts": [
+      {
+        "target": "/tool",
+        "type": "bind",
+        "writable": false
+      },
+      {
+        "target": "/out",
+        "type": "bind",
+        "writable": true
+      },
+      {
+        "target": "/corpus",
+        "type": "volume",
+        "writable": false
+      }
+    ]
+  }
+]

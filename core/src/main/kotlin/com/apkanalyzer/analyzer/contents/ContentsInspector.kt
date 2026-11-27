@@ -28,6 +28,7 @@ data class HiddenPayload(
 enum class PayloadKind(val labelRu: String) {
     DEX("DEX-код"),
     APK_OR_JAR("Вложенный APK/JAR/ZIP"),
+    JAVA_ARCHIVE("Java-библиотека с class-файлами, без обнаруженного DEX/ELF"),
     ELF("Нативный исполняемый файл"),
     MISNAMED("Файл с подменённым расширением"),
 }
@@ -108,7 +109,11 @@ object ContentsInspector {
             .distinctBy { it.name }
             .sortedBy { CLASSES_DEX.find(it.name)!!.groupValues[1].ifEmpty { "1" }.toIntOrNull() ?: Int.MAX_VALUE }
 
-    fun inspect(archive: SafeApkArchive, readMagic: (ZipEntryInfo) -> ByteArray?): ContentsSummary {
+    fun inspect(
+        archive: SafeApkArchive,
+        classifyZip: (ZipEntryInfo) -> NestedArchiveKind = { NestedArchiveKind.UNKNOWN },
+        readMagic: (ZipEntryInfo) -> ByteArray?,
+    ): ContentsSummary {
         val dex = dexEntries(archive).map { it.name }
 
         val libs = mutableListOf<NativeLibrary>()
@@ -145,7 +150,13 @@ object ContentsInspector {
             val head = readMagic(e) ?: continue
             val kind = when {
                 isDex(head) -> PayloadKind.DEX
-                isZip(head) -> PayloadKind.APK_OR_JAR
+                // ZIP magic alone says nothing about executable code (e.g. browser omni.ja resources).
+                // Unknown/limited archives remain suspicious; only fully inspected data archives are excluded.
+                isZip(head) -> when (classifyZip(e)) {
+                    NestedArchiveKind.DATA -> null
+                    NestedArchiveKind.JAVA_CLASSES -> PayloadKind.JAVA_ARCHIVE
+                    else -> PayloadKind.APK_OR_JAR
+                }
                 isElf(head) -> PayloadKind.ELF
                 else -> null
             } ?: continue

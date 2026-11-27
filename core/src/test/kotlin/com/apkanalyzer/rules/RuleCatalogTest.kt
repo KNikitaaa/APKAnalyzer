@@ -37,6 +37,8 @@ class RuleCatalogTest {
         "DYNAMIC_CODE" to ApkSpec(apis = listOf("Ldalvik/system/DexClassLoader;" to "<init>")),
         "INSTALL_PACKAGES" to ApkSpec(permissions = listOf("REQUEST_INSTALL_PACKAGES")),
         "HIDDEN_PAYLOAD" to ApkSpec(extraEntries = listOf("assets/update.bin" to hiddenDex)),
+        "BUNDLED_JAVA_CLASSES" to ApkSpec(extraEntries = listOf("lib/helper.jar" to com.apkanalyzer.testing.ApkBuilder.zip(
+            listOf("Helper.class" to byteArrayOf(0xca.toByte(), 0xfe.toByte(), 0xba.toByte(), 0xbe.toByte(), 0, 0, 0, 0))))),
         "HIDDEN_PAYLOAD_DISGUISED" to ApkSpec(extraEntries = listOf("assets/banner.png" to hiddenDex)),
         "ACCESSIBILITY_SERVICE" to ApkSpec(components = listOf(component("service", ".Acc", "BIND_ACCESSIBILITY_SERVICE", listOf("android.accessibilityservice.AccessibilityService")))),
         "DEVICE_ADMIN" to ApkSpec(components = listOf(component("receiver", ".Admin", "BIND_DEVICE_ADMIN", listOf("android.app.action.DEVICE_ADMIN_ENABLED")))),

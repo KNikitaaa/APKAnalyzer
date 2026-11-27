@@ -7,6 +7,7 @@ import com.apkanalyzer.analyzer.strings.IndicatorType
 import com.apkanalyzer.testing.ApkBuilder
 import com.apkanalyzer.testing.AxmlWriter
 import com.apkanalyzer.testing.Fixtures
+import com.apkanalyzer.testing.DexWriter
 import com.apkanalyzer.testing.tempApk
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -69,6 +70,47 @@ class ApkAnalyzerTest {
         assertTrue(r.contents!!.packers.isEmpty())
         assertTrue(r.contents!!.hiddenPayloads.isEmpty())
         assertTrue(r.archiveAnomalies.isEmpty())
+    }
+
+    private fun withNestedZip(payload: ByteArray) = completed(ApkBuilder.zip(listOf(
+        "AndroidManifest.xml" to AxmlWriter.write(Fixtures.launcherManifest()),
+        "classes.dex" to DexWriter.write(), "assets/resources.bundle" to payload,
+    )))
+
+    @Test
+    fun resourceZipIsNotMistakenForExecutablePayload() {
+        val resources = ApkBuilder.zip(listOf("chrome.manifest" to "content browser chrome/".toByteArray(),
+            "chrome/page.html" to "<html>Resource bundle</html>".toByteArray()))
+        assertTrue(withNestedZip(resources).contents!!.hiddenPayloads.isEmpty())
+    }
+
+    @Test
+    fun zipNameDoesNotHideEmbeddedDex() {
+        for (name in listOf("logo.png", "Normal.class")) {
+            val bytes = DexWriter.write()
+            val report = withNestedZip(ApkBuilder.zip(listOf(name to bytes)))
+            assertEquals(PayloadKind.APK_OR_JAR, report.contents!!.hiddenPayloads.single().kind)
+        }
+    }
+
+    @Test
+    fun javaClassesAreRecordedSeparatelyFromAndroidExecutablePayload() {
+        val javaClass = byteArrayOf(0xca.toByte(), 0xfe.toByte(), 0xba.toByte(), 0xbe.toByte(), 0, 0, 0, 0)
+        val report = withNestedZip(ApkBuilder.zip(listOf("Normal.class" to javaClass)))
+        assertEquals(PayloadKind.JAVA_ARCHIVE, report.contents!!.hiddenPayloads.single().kind)
+        val rules = com.apkanalyzer.rules.RiskEngine().assess(report).triggeredRuleIds
+        assertTrue("BUNDLED_JAVA_CLASSES" in rules)
+        assertTrue("HIDDEN_PAYLOAD" !in rules && "COMBO_DROPPER" !in rules)
+    }
+
+    @Test
+    fun ambiguousNestedArchivesRetainSuspicion() {
+        val cases = listOf(
+            byteArrayOf(0x50, 0x4b, 3, 4, 0, 0, 0, 0),
+            ApkBuilder.zip(listOf("deeper.zip" to ApkBuilder.zip(listOf("readme" to "hi".toByteArray())))),
+            ApkBuilder.zip(listOf("classes.dex" to ByteArray(0))),
+        )
+        for (payload in cases) assertEquals(PayloadKind.APK_OR_JAR, withNestedZip(payload).contents!!.hiddenPayloads.single().kind)
     }
 
     @Test

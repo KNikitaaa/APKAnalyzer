@@ -1,0 +1,156 @@
+[
+  {
+    "package": "org.videolan.vlc",
+    "version": "3.7.2",
+    "file": "org.videolan.vlc_13070208.apk",
+    "url": "https://f-droid.org/repo/org.videolan.vlc_13070208.apk",
+    "sha256": "727693d59c4d678c046386812a103209a25423460c9d22e38e12460f12402ab6",
+    "size": 51460280,
+    "label": "benign",
+    "labelBasis": "Published open-source application in authenticated F-Droid index; not a guarantee of absence of vulnerabilities",
+    "indexSha256": "e112146fb58f636cc5202e32af6f7f2918e39281b2cbb61d736ed4664e87821a"
+  },
+  {
+    "package": "org.mozilla.fennec_fdroid",
+    "version": "160.0.1",
+    "file": "org.mozilla.fennec_fdroid_1600120.apk",
+    "url": "https://f-droid.org/repo/org.mozilla.fennec_fdroid_1600120.apk",
+    "sha256": "657e5cdc11fae8e14676a4f96c82f665bac792f6f989e2838700e7356656e0d8",
+    "size": 129832312,
+    "label": "benign",
+    "labelBasis": "Published open-source application in authenticated F-Droid index; not a guarantee of absence of vulnerabilities",
+    "indexSha256": "e112146fb58f636cc5202e32af6f7f2918e39281b2cbb61d736ed4664e87821a"
+  },
+  {
+    "package": "org.fdroid.fdroid",
+    "version": "2.0.3",
+    "file": "org.fdroid.fdroid_2000053.apk",
+    "url": "https://f-droid.org/repo/org.fdroid.fdroid_2000053.apk",
+    "sha256": "dac55a0d17b1edf7e7286b48cfbd70c7c52fbb32a00af062c68830a437c47959",
+    "size": 12774751,
+    "label": "benign",
+    "labelBasis": "Published open-source application in authenticated F-Droid index; not a guarantee of absence of vulnerabilities",
+    "indexSha256": "e112146fb58f636cc5202e32af6f7f2918e39281b2cbb61d736ed4664e87821a"
+  },
+  {
+    "package": "com.fsck.k9",
+    "version": "25.0",
+    "file": "com.fsck.k9_39047.apk",
+    "url": "https://f-droid.org/repo/com.fsck.k9_39047.apk",
+    "sha256": "f2b7f38371f331636a5100bbc89b1c0bf8996548246c3a7966f13b188c897876",
+    "size": 11252580,
+    "label": "benign",
+    "labelBasis": "Published open-source application in authenticated F-Droid index; not a guarantee of absence of vulnerabilities",
+    "indexSha256": "e112146fb58f636cc5202e32af6f7f2918e39281b2cbb61d736ed4664e87821a"
+  },
+  {
+    "package": "org.fossify.gallery",
+    "version": "1.14.3",
+    "file": "org.fossify.gallery_50.apk",
+    "url": "https://f-droid.org/repo/org.fossify.gallery_50.apk",
+    "sha256": "2d330eda61579d2ae499bc2accab6e4d6bb77de96d2877ff90e481fac96e1b76",
+    "size": 38543199,
+    "label": "benign",
+    "labelBasis": "Published open-source application in authenticated F-Droid index; not a guarantee of absence of vulnerabilities",
+    "indexSha256": "e112146fb58f636cc5202e32af6f7f2918e39281b2cbb61d736ed4664e87821a"
+  },
+  {
+    "package": "org.fossify.filemanager",
+    "version": "1.6.5",
+    "file": "org.fossify.filemanager_17.apk",
+    "url": "https://f-droid.org/repo/org.fossify.filemanager_17.apk",
+    "sha256": "ba653eade09420992b7d0168febf2bf2b7c0b5392c0c1199a5c2a752d20dc9f4",
+    "size": 10033818,
+    "label": "benign",
+    "labelBasis": "Published open-source application in authenticated F-Droid index; not a guarantee of absence of vulnerabilities",
+    "indexSha256": "e112146fb58f636cc5202e32af6f7f2918e39281b2cbb61d736ed4664e87821a"
+  },
+  {
+    "package": "org.fossify.contacts",
+    "version": "1.6.0",
+    "file": "org.fossify.contacts_13.apk",
+    "url": "https://f-droid.org/repo/org.fossify.contacts_13.apk",
+    "sha256": "6a89be96b5ec39f5e2b11bd61dc7031f4b88261b324ab13af5743fbc62f0cddb",
+    "size": 8602985,
+    "label": "benign",
+    "labelBasis": "Published open-source application in authenticated F-Droid index; not a guarantee of absence of vulnerabilities",
+    "indexSha256": "e112146fb58f636cc5202e32af6f7f2918e39281b2cbb61d736ed4664e87821a"
+  },
+  {
+    "package": "com.termux",
+    "version": "0.119.0-beta.3",
+    "file": "com.termux_1022.apk",
+    "url": "https://f-droid.org/repo/com.termux_1022.apk",
+    "sha256": "fdd476982cd74f2f00aac12d3683b1fa260a0b2d146411b94e09d773be3a7b56",
+    "size": 114920926,
+    "label": "benign",
+    "labelBasis": "Published open-source application in authenticated F-Droid index; not a guarantee of absence of vulnerabilities",
+    "indexSha256": "e112146fb58f636cc5202e32af6f7f2918e39281b2cbb61d736ed4664e87821a"
+  },
+  {
+    "package": "net.osmand.plus",
+    "version": "5.4.11",
+    "file": "net.osmand.plus_541103.apk",
+    "url": "https://f-droid.org/repo/net.osmand.plus_541103.apk",
+    "sha256": "c61ea6c3caf89e866249812fd72b52fc22dabc46f4addf1d76c96fb097b7f037",
+    "size": 161859709,
+    "label": "benign",
+    "labelBasis": "Published open-source application in authenticated F-Droid index; not a guarantee of absence of vulnerabilities",
+    "indexSha256": "e112146fb58f636cc5202e32af6f7f2918e39281b2cbb61d736ed4664e87821a"
+  },
+  {
+    "package": "org.witness.sscphase1",
+    "version": "5.0.0-RC-1",
+    "file": "org.witness.sscphase1_5021.apk",
+    "url": "https://f-droid.org/repo/org.witness.sscphase1_5021.apk",
+    "sha256": "71005e6ab364e65d2ad8c78f7116602073c65d901fa2e624cac768b153f1e1a5",
+    "size": 7905751,
+    "label": "benign",
+    "labelBasis": "Published open-source application in authenticated F-Droid index; not a guarantee of absence of vulnerabilities",
+    "indexSha256": "e112146fb58f636cc5202e32af6f7f2918e39281b2cbb61d736ed4664e87821a"
+  },
+  {
+    "package": "com.junkfood.seal",
+    "version": "1.13.1-(F-Droid)",
+    "file": "com.junkfood.seal_11314.apk",
+    "url": "https://f-droid.org/repo/com.junkfood.seal_11314.apk",
+    "sha256": "095c2275152653155219d0f276f7a8e09be6436b3196cf1d1b56ebb5a39bf488",
+    "size": 45207932,
+    "label": "benign",
+    "labelBasis": "Published open-source application in authenticated F-Droid index; not a guarantee of absence of vulnerabilities",
+    "indexSha256": "e112146fb58f636cc5202e32af6f7f2918e39281b2cbb61d736ed4664e87821a"
+  },
+  {
+    "package": "org.jitsi.meet",
+    "version": "26.0.0",
+    "file": "org.jitsi.meet_26000004.apk",
+    "url": "https://f-droid.org/repo/org.jitsi.meet_26000004.apk",
+    "sha256": "72aab4912b08431a2340fc1fb1f181be3a07e8b7ac607e0bb9e4c3814c2e4248",
+    "size": 19461610,
+    "label": "benign",
+    "labelBasis": "Published open-source application in authenticated F-Droid index; not a guarantee of absence of vulnerabilities",
+    "indexSha256": "e112146fb58f636cc5202e32af6f7f2918e39281b2cbb61d736ed4664e87821a"
+  },
+  {
+    "package": "org.sufficientlysecure.keychain",
+    "version": "6.0.4",
+    "file": "org.sufficientlysecure.keychain_60400.apk",
+    "url": "https://f-droid.org/repo/org.sufficientlysecure.keychain_60400.apk",
+    "sha256": "f88374b9113aa9ddba865258bd989eb3ac2ca1577d92e59d6e84228e080674ce",
+    "size": 12043256,
+    "label": "benign",
+    "labelBasis": "Published open-source application in authenticated F-Droid index; not a guarantee of absence of vulnerabilities",
+    "indexSha256": "e112146fb58f636cc5202e32af6f7f2918e39281b2cbb61d736ed4664e87821a"
+  },
+  {
+    "package": "org.localsend.localsend_app",
+    "version": "1.18.2",
+    "file": "org.localsend.localsend_app_643.apk",
+    "url": "https://f-droid.org/repo/org.localsend.localsend_app_643.apk",
+    "sha256": "82ec3568fba2aa5295b9aae8b76f701d7a4703d86b9f8bad749472038fbaeab3",
+    "size": 46558706,
+    "label": "benign",
+    "labelBasis": "Published open-source application in authenticated F-Droid index; not a guarantee of absence of vulnerabilities",
+    "indexSha256": "e112146fb58f636cc5202e32af6f7f2918e39281b2cbb61d736ed4664e87821a"
+  }
+]

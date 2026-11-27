@@ -195,8 +195,9 @@ class ApkAnalyzer(
             // 6. Содержимое архива
             step(AnalysisStage.CONTENTS)
             val contents: ContentsSummary? = runStage(stages, AnalysisStage.CONTENTS) {
+                val nested = com.apkanalyzer.analyzer.contents.NestedArchiveInspector(tempDir, limits, cancel)
                 sources.map { src ->
-                    val summary = ContentsInspector.inspect(src.zip) { e ->
+                    val summary = ContentsInspector.inspect(src.zip, classifyZip = { nested.classify(src.zip, it) }) { e ->
                         try {
                             src.zip.read(e, MAGIC_BYTES, truncate = true)
                         } catch (ce: AnalysisCancelledException) {
@@ -430,7 +431,7 @@ class ApkAnalyzer(
 
     companion object {
         /** Версия анализатора: записывается в отчёт, чтобы результат был воспроизводимым. */
-        const val ANALYZER_VERSION = "0.2.0"
+        const val ANALYZER_VERSION = "0.3.0"
         private const val MAGIC_BYTES = 16
         private val TEXT_EXT = setOf("json", "txt", "xml", "html", "htm", "js", "properties", "cfg", "conf", "ini", "yml", "yaml")
     }

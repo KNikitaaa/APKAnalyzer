@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -40,7 +41,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -162,21 +162,22 @@ fun PdfPreviewDialog(
 
 @Composable
 private fun PdfPagesList(pages: PdfPages, zoom: Float) {
-    val screenWidth = LocalConfiguration.current.screenWidthDp.dp
-    val pageWidth = (screenWidth - 16.dp) * zoom
-    val widthPx = with(LocalDensity.current) { pageWidth.roundToPx() }
-    val hScroll = rememberScrollState()
-    Box(
-        Modifier
-            .fillMaxSize()
-            .horizontalScroll(hScroll, enabled = zoom > 1f),
-    ) {
-        LazyColumn(
-            modifier = Modifier.width(pageWidth + 16.dp),
-            contentPadding = PaddingValues(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val pageWidth = (maxWidth - 16.dp).coerceAtLeast(1.dp) * zoom
+        val widthPx = with(LocalDensity.current) { pageWidth.roundToPx() }
+        val hScroll = rememberScrollState()
+        Box(
+            Modifier
+                .fillMaxSize()
+                .horizontalScroll(hScroll, enabled = zoom > 1f),
         ) {
-            items(pages.pageCount) { index -> PdfPageImage(pages, index, widthPx) }
+            LazyColumn(
+                modifier = Modifier.width(pageWidth + 16.dp),
+                contentPadding = PaddingValues(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                items(pages.pageCount) { index -> PdfPageImage(pages, index, widthPx) }
+            }
         }
     }
 }

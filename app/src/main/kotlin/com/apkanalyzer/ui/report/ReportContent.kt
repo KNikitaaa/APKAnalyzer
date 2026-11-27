@@ -85,9 +85,9 @@ fun ReportContent(
     historyId: Long?,
     onDocChanged: (ReportDocument) -> Unit,
     onOpenSettings: () -> Unit,
+    modifier: Modifier = Modifier,
     autoVirusTotal: Boolean = false,
     autoAi: Boolean = false,
-    modifier: Modifier = Modifier,
 ) {
     val container = (LocalContext.current.applicationContext as ApkAnalyzerApp).container
     val activeRules by container.rulePacks.status.collectAsStateWithLifecycle()

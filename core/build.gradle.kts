@@ -43,12 +43,30 @@ tasks.register<JavaExec>("evaluate") {
     )
 }
 
+// Only JVM bytecode/dependencies cross into the static-analysis container; no workspace or credentials.
+tasks.register<Copy>("prepareIsolatedEvaluator") {
+    group = "verification"
+    dependsOn(tasks.named("jar"))
+    from(configurations.runtimeClasspath)
+    from(tasks.named("jar"))
+    into(layout.buildDirectory.dir("isolated-evaluator"))
+}
+
 // Синтетические «вредоносные» образцы для замера: ./gradlew :core:generateSyntheticSamples -Psamples=samples/eval
 tasks.register<JavaExec>("generateSyntheticSamples") {
     group = "verification"
     description = "Записывает синтетические образцы, повторяющие устройство известных семейств вредоносов, в <samples>/malicious"
     classpath = sourceSets["test"].runtimeClasspath
     mainClass.set("com.apkanalyzer.testing.MalwareLikeSamples")
+    workingDir = rootProject.projectDir
+    args((findProperty("samples") as String?) ?: rootProject.file("samples/eval").path)
+}
+
+tasks.register<JavaExec>("generateSafetySamples") {
+    group = "verification"
+    description = "Writes inert benign capability counterexamples and malformed robustness cases"
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("com.apkanalyzer.testing.BenignScenarioSamples")
     workingDir = rootProject.projectDir
     args((findProperty("samples") as String?) ?: rootProject.file("samples/eval").path)
 }

@@ -31,7 +31,7 @@ import com.apkanalyzer.rules.BehaviorCategory.SURVEILLANCE
  * Любое изменение правил или весов обязано менять VERSION — это записывается в отчёт.
  */
 object RuleCatalog {
-    const val VERSION = "2026.11.5"
+    const val VERSION = "2026.11.6"
 
     private fun hit(evidence: List<Evidence>, confidence: Float = 1f): Hit? =
         if (evidence.isEmpty()) null else Hit(evidence, confidence)
@@ -132,7 +132,10 @@ object RuleCatalog {
             hit(f.permissionEvidence("REQUEST_INSTALL_PACKAGES", "INSTALL_PACKAGES", "DELETE_PACKAGES") + f.apiEvidence(f.apis(ApiCategory.PACKAGE_INSTALL)))
         },
         signal("HIDDEN_PAYLOAD", "Скрытый исполняемый код", "Внутри APK вне стандартных мест лежит DEX, APK или нативный файл — типичный приём «дропперов».", CODE_LOADING, 25) { f ->
-            hit(f.hiddenPayloads.filter { it.kind != PayloadKind.MISNAMED }.map { Evidence(it.path, it.kind.labelRu) })
+            hit(f.hiddenPayloads.filter { it.kind != PayloadKind.MISNAMED && it.kind != PayloadKind.JAVA_ARCHIVE }.map { Evidence(it.path, it.kind.labelRu) })
+        },
+        signal("BUNDLED_JAVA_CLASSES", "Вложенная Java-библиотека", "Архив содержит Java class-файлы, но DEX или нативный код в нём не обнаружены. ART исполняет DEX; один такой архив не доказывает наличие Android-дроппера.", CODE_LOADING, 8) { f ->
+            hit(f.hiddenPayloads.filter { it.kind == PayloadKind.JAVA_ARCHIVE }.map { Evidence(it.path, it.kind.labelRu) })
         },
         signal("HIDDEN_PAYLOAD_DISGUISED", "Код под видом картинки или данных", "Исполняемый файл замаскирован под изображение/данные — сильный признак сокрытия.", EVASION, 35) { f ->
             hit(f.hiddenPayloads.filter { it.kind == PayloadKind.MISNAMED }.map { Evidence(it.path, "на самом деле исполняемый код") })
