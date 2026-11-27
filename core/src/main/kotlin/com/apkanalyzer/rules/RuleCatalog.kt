@@ -31,7 +31,7 @@ import com.apkanalyzer.rules.BehaviorCategory.SURVEILLANCE
  * Любое изменение правил или весов обязано менять VERSION — это записывается в отчёт.
  */
 object RuleCatalog {
-    const val VERSION = "2026.11.3"
+    const val VERSION = "2026.11.4"
 
     private fun hit(evidence: List<Evidence>, confidence: Float = 1f): Hit? =
         if (evidence.isEmpty()) null else Hit(evidence, confidence)

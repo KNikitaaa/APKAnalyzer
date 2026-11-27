@@ -53,7 +53,7 @@ class RuleCatalogTest {
         "C2_MESSENGER_API" to ApkSpec(dexStrings = listOf("https://api.telegram.org/bot123:abc/sendMessage")),
         "DEBUGGABLE" to ApkSpec(appAttrs = listOf(a("debuggable", true))),
         "DEBUG_CERTIFICATE" to ApkSpec(cert = "debug-cert.der"),
-        "AOSP_TEST_KEY" to ApkSpec(cert = "aosp-like-cert.der"),
+        "AOSP_TEST_KEY" to ApkSpec(cert = "aosp-testkey.der"),
         "UNSIGNED" to ApkSpec(cert = null),
         "LOW_TARGET_SDK" to ApkSpec(targetSdk = 22),
         "CLEARTEXT_HTTP" to ApkSpec(appAttrs = listOf(a("usesCleartextTraffic", true))),

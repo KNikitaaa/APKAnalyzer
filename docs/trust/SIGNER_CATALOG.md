@@ -38,3 +38,13 @@ https://github.com/soupslurpr/AppVerifier/blob/d39e32effd1ac2ef9d93d9669cd8b5e2a
 Точные SHA-256 APK полезны для конкретного файла, но меняются при обновлении и отличаются
 между вариантами split APK. Их будущий каталог должен иметь такую же проверяемую историю,
 а отсутствие хеша не должно автоматически означать угрозу.
+
+## Публичные ключи AOSP
+
+Детектор testkey использует точные SHA-256 DER-сертификатов, полученных 27.11.2026 из
+`https://android.googlesource.com/platform/build/+/refs/heads/main/target/product/security/`:
+`testkey.x509.pem`, `platform.x509.pem`, `shared.x509.pem`, `media.x509.pem`.
+
+Имя владельца CN=Android, OU=Android, O=Android **не является** признаком публичного ключа:
+официальный сертификат YouTube 7fd2…992d имеет те же поля. Это исправлено в 2026.11.4.
+Публичный testkey DER включён в тестовые fixtures; приватный ключ не загружается и не нужен.

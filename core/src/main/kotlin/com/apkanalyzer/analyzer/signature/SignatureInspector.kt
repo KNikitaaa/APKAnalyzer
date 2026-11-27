@@ -194,7 +194,7 @@ class SignatureInspector(private val limits: AnalysisLimits = AnalysisLimits()) 
             publicKeyBits = bits,
             selfSigned = subject == issuer,
             isAndroidDebug = subject.contains("CN=Android Debug", ignoreCase = true),
-            isAospTestKey = isAospTestSubject(subject),
+            isAospTestKey = fp in AOSP_PUBLIC_CERTIFICATES,
             foundIn = schemes,
         )
     }
@@ -241,9 +241,14 @@ class SignatureInspector(private val limits: AnalysisLimits = AnalysisLimits()) 
          * Публичные тестовые ключи AOSP (testkey/platform/shared/media) имеют одинаковый subject.
          * Закрытые части этих ключей опубликованы, поэтому такая подпись ничего не гарантирует.
          */
-        fun isAospTestSubject(subject: String): Boolean =
-            subject.contains("CN=Android,") && subject.contains("OU=Android,") &&
-                subject.contains("O=Android,") && subject.contains("L=Mountain View")
+        // Одинаковый subject есть и у настоящих Google-сертификатов. Только точный DER SHA-256.
+        // Источник: android.googlesource.com/platform/build/target/product/security/*.x509.pem
+        internal val AOSP_PUBLIC_CERTIFICATES = setOf(
+            "a40da80a59d170caa950cf15c18c454d47a39b26989d8b640ecd745ba71bf5dc", // testkey
+            "c8a2e9bccf597c2fb6dc66bee293fc13f2fc47ec77bc6b2b0d52c11f51192ab8", // platform
+            "28bbfe4a7b97e74681dc55c2fbb6ccb8d6c74963733f6af6ae74d8c3a6e879fd", // shared
+            "465983f7791f2abeb43ea2cbdc7f21a8260b72bc08a55c839fc1a43bc741a81e", // media
+        )
 
         fun sha256(bytes: ByteArray): String =
             MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }

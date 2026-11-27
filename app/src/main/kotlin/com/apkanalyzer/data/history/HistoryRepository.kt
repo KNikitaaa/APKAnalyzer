@@ -5,10 +5,13 @@ import com.apkanalyzer.data.local.database.entity.AnalysisEntity
 import com.apkanalyzer.report.ReportDocument
 import com.apkanalyzer.report.ReportJson
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+
+private const val STORAGE_WARNING = "Не удалось обновить историю. Уточнённый результат доступен на экране и для экспорта; сохранённая запись может отличаться."
 
 /**
  * История анализов на устройстве. Хранится только отчёт (JSON), сам APK — никогда.
@@ -21,11 +24,24 @@ class HistoryRepository(private val dao: AnalysisDao) {
     suspend fun transform(id: Long?, fallback: ReportDocument, change: (ReportDocument) -> ReportDocument): ReportDocument =
         reportUpdates.withLock {
             val key = fallback.file.sha256 to fallback.generatedAtMs
-            val latest = id?.let { load(it) }?.takeIf {
+            var storageFailed = false
+            val stored = try { id?.let { load(it) } } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                storageFailed = true
+                null
+            }
+            val latest = recentUpdates[key] ?: stored?.takeIf {
                 it.file.sha256 == fallback.file.sha256 && it.generatedAtMs == fallback.generatedAtMs
-            } ?: recentUpdates[key] ?: fallback
-            val updated = change(latest)
-            if (id != null) update(id, updated)
+            } ?: fallback
+            var updated = change(latest.copy(limitations = latest.limitations.filterNot { it == STORAGE_WARNING }))
+            if (id != null) try { update(id, updated) } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                storageFailed = true
+            }
+            if (storageFailed) updated = updated.copy(limitations =
+                (updated.limitations + STORAGE_WARNING).distinct())
             recentUpdates[key] = updated
             while (recentUpdates.size > 8) recentUpdates.remove(recentUpdates.keys.first())
             updated
@@ -64,8 +80,9 @@ class HistoryRepository(private val dao: AnalysisDao) {
 
     /** Обновляет сохранённый отчёт (например, после получения AI-объяснения). */
     suspend fun update(id: Long, doc: ReportDocument) = withContext(Dispatchers.IO) {
-        dao.updateReport(id, ReportJson.encode(doc, pretty = false), doc.aiExplanation != null,
+        val rows = dao.updateReport(id, ReportJson.encode(doc, pretty = false), doc.aiExplanation != null,
             doc.aiExplanation?.provider, doc.risk.level.ordinal, doc.risk.score)
+        check(rows == 1) { "Запись истории отсутствует" }
     }
 
     /** Удаляет записи старше [days] дней (0 — ничего не удаляет). */

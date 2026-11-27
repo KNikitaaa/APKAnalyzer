@@ -4,6 +4,7 @@ import com.apkanalyzer.analyzer.archive.SafeApkArchive
 import com.apkanalyzer.analyzer.signature.SignatureInspector
 import com.apkanalyzer.analyzer.signature.SignatureScheme
 import com.apkanalyzer.testing.ApkBuilder
+import com.apkanalyzer.testing.ApkSpec
 import com.apkanalyzer.testing.Fixtures
 import com.apkanalyzer.testing.resource
 import com.apkanalyzer.testing.tempApk
@@ -16,6 +17,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SignatureInspectorTest {
+    @Test fun aospSubjectAloneDoesNotIdentifyPublicTestKey() {
+        assertFalse(inspect(ApkSpec(cert = "aosp-like-cert.der").bytes()).certificates.single().isAospTestKey)
+        assertTrue(inspect(ApkSpec(cert = "aosp-testkey.der").bytes()).certificates.single().isAospTestKey)
+    }
     @Test fun everySplitMustVerifyBeforeBundleReceivesSignerTrust() {
         val bytes = resource("verified-clean.apk")
         val base = tempApk(bytes)
