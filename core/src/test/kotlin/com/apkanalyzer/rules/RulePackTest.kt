@@ -156,7 +156,7 @@ class RulePackTest {
 
     @Test
     fun shippedExamplePackForPreviousCatalogRequiresMigration() {
-        val text = javaClass.getResource("/rulepacks/example.rulepack")!!.readText()
+        val text = javaClass.getResource("/rulepacks/legacy.rulepack")!!.readText()
         // Подпись проверяется раньше совместимости. Старый пример нельзя молча
         // применять к новой семантике scoring или переподписывать другим ключом.
         try {
@@ -165,6 +165,15 @@ class RulePackTest {
         } catch (e: RulePackException) {
             assertTrue(e.message.orEmpty().contains("рассчитан на набор правил"))
         }
+    }
+
+    @Test
+    fun migratedExampleIsSignedByTrustedAuthorAndMatchesCurrentCatalog() {
+        val text = javaClass.getResource("/rulepacks/example.rulepack")!!.readText()
+        val pack = RulePackVerifier().verify(text)
+        assertEquals("2026.11.5", pack.version)
+        assertEquals(RuleCatalog.VERSION, pack.baseCatalog)
+        assertTrue("trycloudflare.com" in pack.toParams().dynamicDns)
     }
 
     private fun expectRejected(text: String, fragment: String) {
