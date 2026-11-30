@@ -59,7 +59,10 @@ class RiskEngine(
             // Простое переключение компонентов не доказывает скрытие значка. Для связок нужен
             // вызов, связанный с собственной точкой входа в лаунчере, или старый DEX без атрибуции.
             val parts = rule.requires.map { group -> group.mapNotNull { id ->
-                hits[id]?.takeIf { hit -> id != "HIDE_ICON_API" || hit.confidence >= 1f }?.let { id to it }
+                hits[id]?.takeIf { hit ->
+                    (id != "HIDE_ICON_API" || hit.confidence >= 1f) &&
+                        (rule.id != "COMBO_ROOT_TOOLKIT" || id != "ROOT_COMMANDS" || hit.confidence >= 1f)
+                }?.let { id to it }
             } }
             if (parts.any { it.isEmpty() }) continue
             val used = parts.flatten()
@@ -71,18 +74,32 @@ class RiskEngine(
 
         // 3. Смягчающие контексты
         val activeMitigations = mitigations.mapNotNull { m -> m.evaluate(facts)?.let { m to it } }
+        val visibleCapabilities = ruleErrors.isEmpty() && TrustPolicy.explainsVisibleCapabilities(facts, hits)
+        val nativeVpnHelper = ruleErrors.isEmpty() && TrustPolicy.explainsVpnHelper(facts, hits)
 
         val byId = rules.associateBy { it.id }
         val matches = hits.mapNotNull { (id, hit) ->
             val rule = byId.getValue(id)
             if (rule.informational) return@mapNotNull null
             val applied = activeMitigations.filter { it.first.appliesTo(rule) }
-                .map { (m, ev) -> AppliedMitigation(m.id, m.titleRu, m.factor, ev) }
+                .map { (m, ev) -> AppliedMitigation(m.id, m.titleRu, m.factor, ev) }.toMutableList()
+            val explainedCombination = visibleCapabilities && id in TrustPolicy.capabilityCombinations
+            if (explainedCombination || (visibleCapabilities && id in TrustPolicy.privilegedCapabilities)) {
+                applied += AppliedMitigation(TrustPolicy.VISIBLE_CAPABILITIES,
+                    "Подпись проверена, есть видимый запуск; возможности не подкреплены независимыми признаками атаки",
+                    if (explainedCombination) 0f else .25f,
+                    Evidence("Подпись и манифест", "${facts.signerCheck.signer!!.displayDeveloper}; видимая точка запуска; полный локальный анализ"))
+            }
+            if (nativeVpnHelper && id == "HIDDEN_PAYLOAD") {
+                applied += AppliedMitigation(TrustPolicy.VPN_HELPER,
+                    "Проверенная сборка VPN использует нативный помощник с корректным ELF-заголовком; DEX/payload-подмены и независимые признаки атаки не найдены",
+                    .25f, Evidence("Подпись и манифест", "Проверено происхождение; service защищён BIND_VPN_SERVICE; есть вызов запуска/загрузки native-кода"))
+            }
             val factor = applied.fold(1f) { acc, m -> acc * m.factor }
             RuleMatch(
                 ruleId = rule.id,
-                titleRu = rule.titleRu,
-                descriptionRu = rule.descriptionRu,
+                titleRu = if (explainedCombination) TrustPolicy.capabilityCombinations.getValue(id) else rule.titleRu,
+                descriptionRu = if (explainedCombination) "Сочетание возможностей проверенной сборки показано для прозрачности. Само по себе оно не доказывает кражу данных или банковский троян." else rule.descriptionRu,
                 category = rule.category,
                 kind = rule.kind,
                 baseWeight = params.weightOf(rule),
@@ -93,8 +110,9 @@ class RiskEngine(
             )
         }.sortedWith(compareByDescending<RuleMatch> { it.effectiveWeight }.thenBy { it.ruleId })
 
-        val ordinaryOfficial = facts.signerCheck.verdict.confirmed &&
-            matches.all { it.kind == RuleKind.SIGNAL && it.ruleId in TrustPolicy.ordinaryCapabilities }
+        val ordinaryOfficial = ruleErrors.isEmpty() && facts.signerCheck.verdict.confirmed &&
+            matches.all { (it.kind == RuleKind.SIGNAL && it.ruleId in TrustPolicy.ordinaryCapabilities) ||
+                it.mitigations.any { mitigation -> mitigation.id == TrustPolicy.VISIBLE_CAPABILITIES } }
         val score = combine(matches.map { it.effectiveWeight }).let { if (ordinaryOfficial) minOf(it, 24) else it }
         val categoryScores = matches.groupBy { it.category }
             .mapValues { (_, list) -> combine(list.map { it.effectiveWeight }) }
@@ -103,13 +121,13 @@ class RiskEngine(
         val limitations = report.limitations + ruleErrors.map { "Правило $it не выполнено" }
         val (level, reason) = decideLevel(facts, score, matches, report.coverage)
         val explained = if (ordinaryOfficial && level == RiskLevel.Low)
-            "Происхождение подтверждено: подпись APK совпадает с проверенным эталоном каталога. Найдены только обычные возможности приложения."
+            "Происхождение подтверждено: подпись APK совпадает с проверенным эталоном каталога. Найдены возможности приложения без независимых признаков атаки."
         else reason
         return RiskAssessment(level, score, rulesVersion, explained, matches, categoryScores, report.coverage, limitations, facts.signerCheck.verdict)
     }
 
     private fun decideLevel(facts: ApkFacts, score: Int, matches: List<RuleMatch>, coverage: Float): Pair<RiskLevel, String> {
-        val strong = matches.filter { it.kind == RuleKind.COMBINATION }.take(3).joinToString { "«${it.titleRu}»" }
+        val strong = matches.filter { it.kind == RuleKind.COMBINATION && it.effectiveWeight > 0f }.take(3).joinToString { "«${it.titleRu}»" }
         if (facts.manifest == null) {
             return RiskLevel.Insufficient to "Не удалось прочитать манифест — без него нельзя понять, что делает приложение."
         }

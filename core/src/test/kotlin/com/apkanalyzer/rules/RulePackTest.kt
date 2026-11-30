@@ -171,7 +171,7 @@ class RulePackTest {
     fun migratedExampleIsSignedByTrustedAuthorAndMatchesCurrentCatalog() {
         val text = javaClass.getResource("/rulepacks/example.rulepack")!!.readText()
         val pack = RulePackVerifier().verify(text)
-        assertEquals("2026.11.8", pack.version)
+        assertEquals("2026.11.9", pack.version)
         assertEquals(RuleCatalog.VERSION, pack.baseCatalog)
         assertTrue("trycloudflare.com" in pack.toParams().dynamicDns)
     }

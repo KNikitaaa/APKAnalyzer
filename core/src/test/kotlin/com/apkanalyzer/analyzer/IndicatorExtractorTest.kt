@@ -8,6 +8,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class IndicatorExtractorTest {
+    @Test fun commonCertificateIdentifiersAreNotNetworkAddressesButUrlHostsRemainIps() {
+        val metadata = scan("2.5.4.3", "2.5.29.15", "2.5.29.35")
+        assertTrue(metadata.values(IndicatorType.IPV4).isEmpty())
+        val endpoint = scan("https://2.5.29.35/collect")
+        assertTrue("2.5.29.35" in endpoint.values(IndicatorType.IPV4))
+    }
+
 
     private fun scan(vararg s: String): IndicatorExtractor = IndicatorExtractor().apply { s.forEach { scan(it, "test") } }
     private fun IndicatorExtractor.values(t: IndicatorType) = indicators.filter { it.type == t }.map { it.value }

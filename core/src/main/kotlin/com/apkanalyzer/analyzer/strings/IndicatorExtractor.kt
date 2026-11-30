@@ -8,6 +8,7 @@ enum class IndicatorType(val labelRu: String) {
     SUSPICIOUS_PATH("Системный путь"),
     CONTENT_URI("Content URI"),
     RANSOM_NOTE("Текст о шифровании файлов с требованием восстановления"),
+    NUMERIC_IDENTIFIER("Числовой идентификатор, похожий на ASN.1 OID"),
 }
 
 /** Индикатор, найденный в строках APK, со ссылкой на источник. */
@@ -76,7 +77,12 @@ class IndicatorExtractor(
         if (text.any { it == '.' } && text.any(Char::isDigit)) {
             for (m in IPV4_REGEX.findAll(text)) {
                 val ip = m.value
-                if (isIpv4(ip) && !looksLikeVersion(text, m.range)) addIp(ip, source)
+                if (isIpv4(ip) && !looksLikeVersion(text, m.range)) {
+                    // Only a whole bare X.500/X.509-shaped identifier is reclassified.
+                    // An explicit URL host always remains a network address.
+                    if (text.trim() == ip && CERTIFICATE_IDENTIFIER.matches(ip)) add(IndicatorType.NUMERIC_IDENTIFIER, ip, source)
+                    else addIp(ip, source)
+                }
             }
         }
 
@@ -113,6 +119,7 @@ class IndicatorExtractor(
     }
 
     companion object {
+        private val CERTIFICATE_IDENTIFIER = Regex("""2\.5\.(?:4|29)\.\d{1,3}""")
         private val URL_REGEX = Regex("""(?i)\b(?:https?|ftp|wss?|content)://[^\s"'<>\\^`{|}]{2,}""")
         private val IPV4_REGEX = Regex("""(?<![\d.])(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?![\d.])""")
         private val BARE_HOST_REGEX = Regex("""^(?=.{4,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$""")

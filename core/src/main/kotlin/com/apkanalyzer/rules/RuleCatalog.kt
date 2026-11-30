@@ -31,7 +31,7 @@ import com.apkanalyzer.rules.BehaviorCategory.SURVEILLANCE
  * Любое изменение правил или весов обязано менять VERSION — это записывается в отчёт.
  */
 object RuleCatalog {
-    const val VERSION = "2026.11.7"
+    const val VERSION = "2026.11.8"
 
     private fun hit(evidence: List<Evidence>, confidence: Float = 1f): Hit? =
         if (evidence.isEmpty()) null else Hit(evidence, confidence)
@@ -220,13 +220,21 @@ object RuleCatalog {
         signal("NET_INTERNET", "Доступ в интернет", "Приложение может передавать данные в сеть.", NETWORK, 0, informational = true) { f ->
             hit(f.permissionEvidence("INTERNET"))
         },
-        signal("HARDCODED_PUBLIC_IP", "Зашитые IP-адреса", "В коде указаны публичные IP-адреса — серверы, к которым обращаются в обход DNS.", NETWORK, 5) { f ->
+        signal("HARDCODED_PUBLIC_IP", "IP-адреса в строках", "Встречаются публичные IP: это могут быть адреса серверов, примеры или диапазоны. Сами по себе строки не доказывают сетевое обращение.", NETWORK, 5) { f ->
             hit(f.indicatorEvidence(f.indicatorsOf(IndicatorType.IPV4).filter { !it.isPrivate && it.value !in f.params.publicDns }))
         },
         signal("SUSPICIOUS_DOMAINS", "Подозрительные домены", "Домены в зонах, популярных у злоумышленников, или динамический DNS.", NETWORK, 6) { f ->
             hit(f.indicatorEvidence(f.indicatorsOf(IndicatorType.DOMAIN, includeLibraries = true).filter { d ->
                 d.value.substringAfterLast('.') in f.params.suspiciousTlds || f.params.dynamicDns.any { d.value.contains(it) }
             }))
+        },
+        signal("NET_ENDPOINT_HINT", "Подозрительный адрес в URL", "Явный URL с публичным IP или подозрительным доменом. Голые числовые таблицы и доменные списки не доказывают сетевое обращение.", NETWORK, 0, informational = true) { f ->
+            val urls = f.indicatorsOf(IndicatorType.URL, includeLibraries = true).filter { indicator ->
+                val host = IndicatorExtractor.hostOf(indicator.value) ?: return@filter false
+                if (IndicatorExtractor.isIpv4(host)) !IndicatorExtractor.isPrivateIp(host) && host !in f.params.publicDns
+                else host.substringAfterLast('.') in f.params.suspiciousTlds || f.params.dynamicDns.any { host.contains(it) }
+            }
+            hit(f.indicatorEvidence(urls))
         },
         signal("C2_MESSENGER_API", "Отправка данных через мессенджер", "Адрес API Telegram-бота или вебхука Discord/Slack — частый способ слива украденных данных.", NETWORK, 10) { f ->
             hit(f.indicatorEvidence(f.indicators.filter { i ->
@@ -280,9 +288,9 @@ object RuleCatalog {
         combo("COMBO_ROOT_TOOLKIT", "Набор для получения root", "Команды root вместе со спрятанным исполняемым файлом — так устроены эксплойты и руткиты.", PRIVILEGE, 40,
             setOf("ROOT_COMMANDS"), setOf("HIDDEN_PAYLOAD", "HIDDEN_PAYLOAD_DISGUISED")),
         combo("COMBO_SMS_INTERCEPT_EXFIL", "Перехват SMS с отправкой на сервер", "Читает входящие SMS и содержит адрес подозрительного сервера или бота мессенджера — так крадут коды подтверждения.", SMS_CALLS, 45,
-            setOf("SMS_READ"), setOf("C2_MESSENGER_API", "SUSPICIOUS_DOMAINS", "HARDCODED_PUBLIC_IP")),
+            setOf("SMS_READ"), setOf("NET_INTERNET"), setOf("C2_MESSENGER_API", "NET_ENDPOINT_HINT")),
         combo("COMBO_DATA_EXFIL", "Сбор и отправка личных данных", "Собирает SMS, контакты, звонки или идентификаторы и содержит адреса подозрительных серверов.", DATA_COLLECTION, 40,
-            setOf("SMS_READ", "CONTACTS_ACCOUNTS", "DEVICE_IDS", "CALLS_ACCESS"), setOf("C2_MESSENGER_API", "SUSPICIOUS_DOMAINS", "HARDCODED_PUBLIC_IP")),
+            setOf("SMS_READ", "CONTACTS_ACCOUNTS", "DEVICE_IDS", "CALLS_ACCESS"), setOf("NET_INTERNET"), setOf("C2_MESSENGER_API", "NET_ENDPOINT_HINT")),
     )
 
     val mitigations: List<Mitigation> = listOf(

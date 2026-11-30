@@ -23,6 +23,8 @@ data class HiddenPayload(
     val path: String,
     val kind: PayloadKind,
     val sizeBytes: Long,
+    /** Structural header check only; does not establish benignness or execute the file. */
+    val hasAndroidElfHeader: Boolean = false,
 )
 
 enum class PayloadKind(val labelRu: String) {
@@ -162,7 +164,8 @@ object ContentsInspector {
             } ?: continue
             // Исполняемое содержимое под видом картинки/данных — отдельный, более сильный признак.
             val finalKind = if (ext in MEDIA_OR_DATA_EXT) PayloadKind.MISNAMED else kind
-            payloads += HiddenPayload(n, finalKind, e.uncompressedSize)
+            payloads += HiddenPayload(n, finalKind, e.uncompressedSize,
+                hasAndroidElfHeader = kind == PayloadKind.ELF && ElfHeaderInspector.hasAndroidHeader(head, e.uncompressedSize))
         }
 
         return ContentsSummary(

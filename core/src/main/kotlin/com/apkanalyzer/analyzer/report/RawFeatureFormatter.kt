@@ -166,6 +166,7 @@ object RawFeatureFormatter {
             byType[IndicatorType.SUSPICIOUS_PATH].orEmpty().forEach { add(FeatureItem(it.value, "путь · ${it.source}", FeatureEmphasis.NOTICE)) }
             byType[IndicatorType.CONTENT_URI].orEmpty().forEach { add(FeatureItem(it.value, "content URI · ${it.source}")) }
             byType[IndicatorType.RANSOM_NOTE].orEmpty().forEach { add(FeatureItem(it.value, "требование восстановления · ${it.source}", FeatureEmphasis.NOTICE)) }
+            byType[IndicatorType.NUMERIC_IDENTIFIER].orEmpty().forEach { add(FeatureItem(it.value, "возможный ASN.1 OID · ${it.source}")) }
         }
         if (strings.isNotEmpty()) sections += FeatureSection("strings", "Подозрительные строки (${strings.size})", strings)
 

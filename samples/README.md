@@ -6,6 +6,7 @@ APK в этих каталогах игнорируются Git. Синтети�
 | Набор | Содержимое | Воспроизведение |
 |---|---|---|
 | `eval/benign/` | 22 разных реальных открытых приложения; label означает curated benign, а не доказанную безопасность | `scripts/Get-EvaluationCorpus.ps1 -Manifest docs/quality/benign-corpus-2026-11-28.json` |
+| `holdout/benign/` | Ещё 19 реальных приложений; после первого замера использованы для калибровки | `scripts/Get-EvaluationCorpus.ps1 -Manifest docs/quality/holdout-corpus-2026-11-28.json` |
 | `eval/malicious/synthetic-*` | 11 attack-like сценариев × 3 варианта упаковки = 33 файлов | `:core:generateSyntheticSamples` |
 | `eval/benign-synthetic/` | 12 контрпримеров обычных возможностей: камера, карты, SMS-клиент, VPN, терминал и другие | `:core:generateSafetySamples` |
 | `eval/malformed/` | 4 случая повреждённых/неподходящих файлов; не участвуют в FPR/FNR | `:core:generateSafetySamples` |
@@ -16,5 +17,11 @@ APK в этих каталогах игнорируются Git. Синтети�
 volume `apkanalyzer-research-20261128`, анализируются статически без сети и никогда не устанавливаются
 в эмулятор. В Git добавляются только манифест происхождения, хеши и текстовые результаты.
 
+Объединённый манифест 41 уникального приложения с хешами:
+[benign-corpus-2026-11-30.json](../docs/quality/benign-corpus-2026-11-30.json).
+Исходный независимый результат 19 приложений сохранён отдельно; повторный результат после настройки
+нельзя считать новым независимым тестом.
+
 Подробные команды, изоляция и ограничения разметки:
+[проверка 0.9.2](../docs/quality/VERIFICATION-0.9.2-2026-11-30.md),
 [проверка 28 ноября](../docs/quality/VERIFICATION-2026-11-28.md).
