@@ -18,18 +18,17 @@ Android-приложение для статического анализа APK.
 Android SDK Platform 37 и Build-Tools 36.0.0. Gradle и Kotlin загружаются средствами проекта.
 Приложение работает на Android 8.0 и новее.
 
-Установите Git и Git LFS, затем скачайте репозиторий:
+Установите Git и скачайте репозиторий. Git LFS и большие образцы для запуска не нужны:
 
 ```powershell
-git lfs install
 New-Item -ItemType Directory -Force -Path 'C:\Projects' | Out-Null
 Set-Location 'C:\Projects'
 git clone https://github.com/KNikitaaa/APKAnalyzer.git
 cd APKAnalyzer
-git lfs pull
 ```
 
-На Windows путь к проекту должен быть без кириллицы, например `C:\Projects\APKAnalyzer`.
+`C:\Projects\APKAnalyzer` — рекомендуемая папка. Кириллица в пути поддерживается настройкой AGP
+и проверяется отдельной Windows-сборкой. Переименовывать пользователя Windows не требуется.
 
 Откройте корень проекта в Android Studio, дождитесь Gradle Sync, выберите устройство
 и запустите конфигурацию **app** кнопкой **Run**. API-ключи для локального анализа не нужны.
@@ -38,6 +37,12 @@ git lfs pull
 
 ```powershell
 .\gradlew.bat :app:assembleDebug
+```
+
+На Windows можно использовать помощник, который сам находит JDK Studio и SDK:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Build-Windows.ps1
 ```
 
 Готовый APK: `app/build/outputs/apk/debug/app-debug.apk`.
@@ -101,9 +106,11 @@ C2, ransomware, скрытый DEX, подмена подписи и ошибк�
 
 ## Образцы
 
-В репозитории опубликованы **106 APK**: 98 отдельных файлов и архив с 8 настоящими
-вредоносными образцами. Файлы хранятся через Git LFS; объём загрузки — около 1,7 ГБ.
-При скачивании через **Download ZIP** вместо файлов могут оказаться указатели LFS.
+Для первого запуска достаточно **49 небольших тестовых APK**, которые хранятся обычными Git-файлами.
+Дополнительно доступны 41 реальное приложение и архив с 8 настоящими вредоносными APK через Git LFS.
+Большие файлы (~1,6 ГБ) исключены из загрузки по умолчанию в `.lfsconfig`.
+Их отсутствие не мешает сборке, запуску, обычной проверке образцов и переносу малого набора.
+APK YouTube и семь прежних демонстрационных APK удалены; установленный YouTube проверяется через список приложений.
 
 | Набор | Количество |
 |---|---:|
@@ -111,8 +118,6 @@ C2, ransomware, скрытый DEX, подмена подписи и ошибк�
 | Инертные сценарии подозрительного поведения | 33 |
 | Синтетические контрпримеры обычных возможностей | 12 |
 | Повреждённые и неподходящие файлы | 4 |
-| YouTube из исследуемого эмулятора | 1 |
-| Прежние синтетические образцы | 7 |
 | Настоящие исторические вредоносные APK в архиве | 8 |
 
 Проверка размеров и SHA-256, затем перенос на запущенный эмулятор:
@@ -126,10 +131,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Copy-SamplesToEmul
 После переноса закройте и заново откройте старый диалог выбора файлов.
 
 Настоящие вредоносные APK находятся в `samples/research/real-malware-8.zip`, пароль — `infected`.
-Архив не распаковывается при клонировании. Для переноса на исследовательский эмулятор нужен
-7-Zip и явный флаг `-IncludeResearch`:
+Всего с дополнительными наборами — 98 APK. Для загрузки 41 легитимного приложения нужен Git LFS
+и флаг `-IncludeBenign`; для архива malware также нужен 7-Zip и флаг `-IncludeResearch`:
 
 ```powershell
+git lfs install
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Copy-SamplesToEmulator.ps1 -IncludeBenign
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Copy-SamplesToEmulator.ps1 -IncludeResearch
 ```
 
@@ -141,6 +148,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Copy-SamplesToEmul
 
 Для версии 0.9.2 пройдены **222 теста ядра, 2 JVM-теста приложения и 23 Android-теста**.
 Debug/release собираются, lint не содержит ошибок. Release требует собственного ключа подписи для распространения.
+Проверка всех скачанных образцов выполняется отдельно: `Test-SampleCorpus.ps1 -Set All`.
+Обычная команда проверяет только 49 небольших APK и не требует дополнительных файлов.
 
 ```powershell
 .\gradlew.bat :core:test :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease :app:lintDebug

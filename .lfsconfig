@@ -1,0 +1,2 @@
+[lfs]
+    fetchexclude = samples/eval/benign/**,samples/holdout/benign/**,samples/research/**

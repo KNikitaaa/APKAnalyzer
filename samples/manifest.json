@@ -1,15 +1,10 @@
 {
   "publishedDate": "2026-12-04",
-  "looseApkCount": 98,
+  "looseApkCount": 90,
   "archivedRealMalwareApkCount": 8,
   "researchArchivePassword": "infected",
-  "totalApkCount": 106,
+  "totalApkCount": 98,
   "files": [
-    {
-      "path": "samples/emulator/benign/emulator-youtube.apk",
-      "sizeBytes": 145732509,
-      "sha256": "34c742e2eb2f8a9d61024aaf2ed1ca400a6f33c8d97b793c2d4211211830b895"
-    },
     {
       "path": "samples/eval/benign/aegis-v3.4.3.apk",
       "sizeBytes": 6881897,
@@ -461,44 +456,11 @@
       "sha256": "2663816b73db4bc24fc72e40cdc04e88e020d4a3cb3094f9973171b28364379a"
     },
     {
-      "path": "samples/synthetic/01-suspicious-sms-autostart.apk",
-      "sizeBytes": 3332,
-      "sha256": "199aefc373f707b30645397dd386587088b05046c0248b1447b81a72c27f624c"
-    },
-    {
-      "path": "samples/synthetic/02-clean-launcher.apk",
-      "sizeBytes": 3117,
-      "sha256": "b95d5019cbf40c04a289cd9a8f04c0cf21f7247476e1d98eb17ba536303bbc9c"
-    },
-    {
-      "path": "samples/synthetic/03-truncated.apk",
-      "sizeBytes": 1666,
-      "sha256": "065645f0b8a60a5b380ad31a384c554b1a04e4987a036c213aad85c487e6193c"
-    },
-    {
-      "path": "samples/synthetic/04-corrupted-data.apk",
-      "sizeBytes": 3332,
-      "sha256": "3f7990bf2845bd3e3172cc79c1c3de6b83f0a9265f91c82464e814132bcee9d5"
-    },
-    {
-      "path": "samples/synthetic/05-zip-bomb.apk",
-      "sizeBytes": 204679,
-      "sha256": "b7302b731879c488ecafb1b0fbdc241fa3e6ef11c96265c0874d6d995e4f07a3"
-    },
-    {
-      "path": "samples/synthetic/06-not-an-apk.apk",
-      "sizeBytes": 65,
-      "sha256": "e999bb3cea648c4bbde76459b5942b462eeede91a03bb3886eba612790578547"
-    },
-    {
-      "path": "samples/synthetic/07-zip-without-manifest.apk",
-      "sizeBytes": 141,
-      "sha256": "287f13bba80575798b652febdc2182edc66da334f53bc02296ca28e4d868c019"
-    },
-    {
       "path": "samples/research/real-malware-8.zip",
       "sizeBytes": 16214183,
       "sha256": "a8f9f5060a03c1878e5c493d7e78815bd2dda8ca32c3a8c78d5a36a23080d9e8"
     }
-  ]
+  ],
+  "defaultSyntheticApkCount": 49,
+  "optionalBenignApkCount": 41
 }

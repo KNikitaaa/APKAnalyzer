@@ -1,6 +1,7 @@
 param(
     [string]$Device = 'emulator-5554',
     [string]$SdkPath = "$env:LOCALAPPDATA/Android/Sdk",
+    [switch]$IncludeBenign,
     [switch]$IncludeResearch
 )
 $ErrorActionPreference = 'Stop'
@@ -11,17 +12,32 @@ function Invoke-AdbChecked {
     & $adb -s $Device @args
     if ($LASTEXITCODE -ne 0) { throw 'adb failed. Check the running emulator and its ID with adb devices.' }
 }
-if ((& $adb -s $Device get-state 2>$null) -ne 'device') { throw 'Start the emulator first; wait until Android finishes booting.' }
+try { $deviceState = & $adb -s $Device get-state 2>$null } catch { $deviceState = $null }
+if ($deviceState -ne 'device') { throw 'Start the emulator first; wait until Android finishes booting.' }
 & "$PSScriptRoot/Test-SampleCorpus.ps1"
 $destination = '/sdcard/Download/APKAnalyzer-samples'
 $folders = [ordered]@{
-    'eval/benign' = '01-real-benign'
-    'holdout/benign' = '02-real-benign-extra'
     'eval/malicious' = '03-synthetic-suspicious'
     'eval/benign-synthetic' = '04-synthetic-benign'
     'eval/malformed' = '05-malformed'
-    'emulator/benign' = '06-youtube'
-    'synthetic' = '08-legacy-synthetic'
+}
+function Get-OptionalCorpus([string]$Paths, [string]$Set) {
+    & git -C $projectRoot lfs version | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'Install Git LFS to download optional corpus sets.' }
+    & git -C $projectRoot lfs pull "--include=$Paths" '--exclude='
+    if ($LASTEXITCODE -ne 0) { throw 'Optional corpus download failed. Synthetic samples and application builds remain available.' }
+    & "$PSScriptRoot/Test-SampleCorpus.ps1" -Set $Set
+}
+if ($IncludeBenign) {
+    Get-OptionalCorpus 'samples/eval/benign/**,samples/holdout/benign/**' 'Benign'
+    $folders['eval/benign'] = '01-real-benign'
+    $folders['holdout/benign'] = '02-real-benign-extra'
+}
+if ($IncludeResearch) {
+    if ($Device -notmatch '^emulator-[0-9]+$') { throw 'Research corpus transfer is restricted to emulators.' }
+    $sevenZip = Join-Path $env:ProgramFiles '7-Zip/7z.exe'
+    if (-not (Test-Path -LiteralPath $sevenZip)) { throw 'Install 7-Zip to unpack the AES-encrypted research archive.' }
+    Get-OptionalCorpus 'samples/research/**' 'Research'
 }
 foreach ($entry in $folders.GetEnumerator()) {
     $target = "$destination/$($entry.Value)"
@@ -29,9 +45,6 @@ foreach ($entry in $folders.GetEnumerator()) {
     Invoke-AdbChecked push "$projectRoot/samples/$($entry.Key)/." "$target/"
 }
 if ($IncludeResearch) {
-    if ($Device -notmatch '^emulator-[0-9]+$') { throw 'Research corpus transfer is restricted to emulators.' }
-    $sevenZip = Join-Path $env:ProgramFiles '7-Zip/7z.exe'
-    if (-not (Test-Path -LiteralPath $sevenZip)) { throw 'Install 7-Zip to unpack the AES-encrypted research archive.' }
     $staging = Join-Path $projectRoot ('build/research-transfer-' + [guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $staging -Force | Out-Null
     try {

@@ -1,40 +1,58 @@
-# Опубликованные образцы для проверки
+# Образцы для проверки
 
-98 APK и архив с ещё 8 настоящими malware APK хранятся через Git LFS (~1,7 ГБ).
-Выполните `git lfs pull`, затем `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/Test-SampleCorpus.ps1`.
-Размеры и SHA-256 зафиксированы в [manifest.json](manifest.json).
-Синтетические файлы инертны: содержат тестовую структуру,
-а не работающую вредоносную программу. Не устанавливайте их: они предназначены для разбора анализатором.
+Для сборки и запуска приложения образцы не требуются. Небольшой набор из 49 APK хранится
+обычными файлами Git и доступен сразу после клонирования, без Git LFS и загрузки больших приложений.
+Это 33 инертных сценария подозрительного поведения, 12 обычных контрпримеров и 4 повреждённых файла.
+Файлы предназначены для статического разбора, не для установки.
 
-| Набор | Содержимое | Воспроизведение |
-|---|---|---|
-| `eval/benign/` | 22 разных реальных открытых приложения; label означает curated benign, а не доказанную безопасность | `scripts/Get-EvaluationCorpus.ps1 -Manifest docs/quality/benign-corpus-2026-11-28.json` |
-| `holdout/benign/` | Ещё 19 реальных приложений; после первого замера использованы для калибровки | `scripts/Get-EvaluationCorpus.ps1 -Manifest docs/quality/holdout-corpus-2026-11-28.json` |
-| `eval/malicious/synthetic-*` | 11 attack-like сценариев × 3 варианта упаковки = 33 файлов | `:core:generateSyntheticSamples` |
-| `eval/benign-synthetic/` | 12 контрпримеров обычных возможностей: камера, карты, SMS-клиент, VPN, терминал и другие | `:core:generateSafetySamples` |
-| `eval/malformed/` | 4 случая повреждённых/неподходящих файлов; не участвуют в FPR/FNR | `:core:generateSafetySamples` |
-| `synthetic/` | Прежние демонстрационные структуры для ручных сценариев | `SampleApkGenerator` |
-| `emulator/benign/` | Сохранённый APK официального YouTube из исследуемого эмулятора | См. `docs/quality/EMULATOR_YOUTUBE.md` |
-| `research/real-malware-8.zip` | 8 настоящих исторических malware APK, AES ZIP, пароль `infected` | Git LFS; [происхождение](research/provenance.json) |
+| Набор | Файлов APK | Хранение |
+|---|---:|---|
+| `eval/malicious/` | 33 | Обычный Git |
+| `eval/benign-synthetic/` | 12 | Обычный Git |
+| `eval/malformed/` | 4 | Обычный Git |
+| `eval/benign/` | 22 | Git LFS, дополнительный набор |
+| `holdout/benign/` | 19 | Git LFS, дополнительный набор |
+| `research/real-malware-8.zip` | 8 внутри архива | Git LFS, отдельный исследовательский набор |
 
-4 декабря по запросу владельца опубликован полный corpus, включая зашифрованный архив настоящих malware.
-Они исследовались статически в Docker volume `apkanalyzer-research-20261128`; по отдельному запросу
-8 APK также скопированы в исследовательский эмулятор для выбора анализатором, без установки/запуска.
-В репозитории эти 8 APK находятся только внутри архива; распаковка не выполняется при клонировании.
-Архив содержит оригинальные APK, не обезвреженные копии. Не устанавливайте и не запускайте их.
-Остальные реальные приложения имеют происхождение/хеши в манифестах; права на них сохраняются за
-их авторами, лицензия анализатора не переопределяет лицензии образцов. YouTube — проприетарный APK
-из исследуемого эмулятора, его происхождение указано отдельно.
+Всего с дополнительными наборами — 98 APK. APK YouTube и 7 старых демонстрационных файлов удалены.
+Установленный YouTube можно проверить непосредственно из списка приложений анализатора.
 
-Перенос: `scripts/Copy-SamplesToEmulator.ps1` (98 APK); флаг `-IncludeResearch` добавляет ещё 8,
-требует 7-Zip и разрешает перенос исследовательского набора только на эмулятор.
-Скрипт обновляет файловый индекс Android. Полная инструкция: [запуск с нуля](../docs/START_FROM_ZERO_WINDOWS.md).
+## Обычная проверка
 
-Объединённый манифест 41 уникального приложения с хешами:
-[benign-corpus-2026-11-30.json](../docs/quality/benign-corpus-2026-11-30.json).
-Исходный независимый результат 19 приложений сохранён отдельно; повторный результат после настройки
-нельзя считать новым независимым тестом.
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/Test-SampleCorpus.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/Copy-SamplesToEmulator.ps1
+```
 
-Подробные команды, изоляция и ограничения разметки:
-[проверка 0.9.2](../docs/quality/VERIFICATION-0.9.2-2026-11-30.md),
-[проверка 28 ноября](../docs/quality/VERIFICATION-2026-11-28.md).
+Проверяются и копируются только 49 небольших APK. Размеры и SHA-256 — в [manifest.json](manifest.json).
+Дополнительные файлы по умолчанию исключены в `.lfsconfig` и не должны блокировать эту проверку.
+
+## Дополнительные наборы
+
+Установите Git LFS. Для 41 реального приложения:
+
+```powershell
+git lfs install
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/Copy-SamplesToEmulator.ps1 -IncludeBenign
+```
+
+Для 8 настоящих исторических malware APK нужен также 7-Zip:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/Copy-SamplesToEmulator.ps1 -IncludeResearch
+```
+
+Флаги можно объединить. Скрипт явно загружает выбранный набор, проверяет SHA-256 и обновляет индекс Android.
+Простой `git lfs pull` не скачивает исключённые наборы. Для ручной загрузки используйте
+`git lfs pull --include="samples/eval/benign/**,samples/holdout/benign/**,samples/research/**" --exclude=""`.
+
+Проверка выбранных данных: `Test-SampleCorpus.ps1 -Set Benign`, `-Set Research` или `-Set All`.
+Архив AES ZIP имеет пароль `infected`; оригинальные хеши и происхождение — в
+[research/provenance.json](research/provenance.json). Реальные malware не обезврежены;
+они предназначены только для статического анализа в исследовательском эмуляторе и не должны устанавливаться.
+
+41 приложение — калибровочный набор. Первоначальный независимый результат 19 приложений сохранён
+в [исходном отчёте](../docs/quality/holdout-first-2026-11-28.md). После настройки правил повторный результат
+не считается новым независимым замером. Права и лицензии на реальные приложения принадлежат их авторам.
+
+Полная инструкция: [запуск на Windows с нуля](../docs/START_FROM_ZERO_WINDOWS.md).
