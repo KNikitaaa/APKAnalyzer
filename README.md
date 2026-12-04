@@ -9,7 +9,7 @@ Android-приложение для статического анализа APK.
 **Версия приложения:** 0.9.2 · **Анализатор:** 0.3.2 · **Правила:** 2026.11.8
 
 Подробное описание пользовательского сценария, алгоритма оценки, роли VirusTotal и ИИ,
-правил и структуры кода: [документ Word](docs/APKAnalyzer-Project-Description.docx)
+правил, устройства кода и назначения образцов: [документ Word](docs/APKAnalyzer-Project-Description-Expanded.docx)
 или [текстовая версия](docs/PROJECT_DESCRIPTION_RU.md).
 
 ## Запуск
