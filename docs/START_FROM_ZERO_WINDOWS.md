@@ -49,6 +49,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Test-SampleCorpus.
 ```
 
 Последняя команда проверяет размер и SHA-256 каждого опубликованного файла образцов.
+Ожидаемый результат: `Verified 99 corpus files by size and SHA-256.` Это 98 APK и один архив с ещё 8 APK.
 Не используйте **Download ZIP** вместо `git clone`: ZIP может содержать только указатели LFS.
 Если APK весит примерно 130 байт и содержит `version https://git-lfs.github.com/spec/v1`,
 это указатель: установите Git LFS и выполните `git lfs pull`.
@@ -99,6 +100,7 @@ $env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'
 Если Studio установлена в другую папку, замените путь. Первый запуск делайте без `--offline`:
 зависимости ещё должны скачаться. Debug APK: `app\build\outputs\apk\debug\app-debug.apk`.
 Release-сборка не подписана производственным ключом; для локальной проверки используйте debug / Run.
+При успешном завершении Gradle выводит `BUILD SUCCESSFUL`.
 
 При загруженном эмуляторе отдельно, после сборки:
 

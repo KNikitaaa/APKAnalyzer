@@ -12,6 +12,7 @@ Android-приложение для статического анализа APK.
 
 Для нового компьютера есть [пошаговая инструкция установки на Windows](docs/START_FROM_ZERO_WINDOWS.md):
 от загрузки Android Studio до запуска эмулятора и проверки образцов.
+Также доступна [инструкция в формате Word](docs/APKAnalyzer-Installation-Windows.docx).
 
 Для сборки нужны Android Studio с поддержкой AGP 9.4, встроенный JDK 17+,
 Android SDK Platform 37 и Build-Tools 36.0.0. Gradle и Kotlin загружаются средствами проекта.

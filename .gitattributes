@@ -3,6 +3,7 @@
 gradlew text eol=lf
 *.jar binary
 *.pdf binary
+*.docx binary
 *.der binary
 *.rsa binary
 *.png binary
