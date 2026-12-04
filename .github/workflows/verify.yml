@@ -3,7 +3,15 @@ name: Verify APKAnalyzer
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - '**/*.docx'
+      - 'docs/**'
   pull_request:
+    paths-ignore:
+      - '**/*.md'
+      - '**/*.docx'
+      - 'docs/**'
   workflow_dispatch:
 
 permissions:
