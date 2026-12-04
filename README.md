@@ -22,10 +22,14 @@ Android SDK Platform 37 и Build-Tools 36.0.0. Gradle и Kotlin загружаю
 
 ```powershell
 git lfs install
+New-Item -ItemType Directory -Force -Path 'C:\Projects' | Out-Null
+Set-Location 'C:\Projects'
 git clone https://github.com/KNikitaaa/APKAnalyzer.git
 cd APKAnalyzer
 git lfs pull
 ```
+
+На Windows путь к проекту должен быть без кириллицы, например `C:\Projects\APKAnalyzer`.
 
 Откройте корень проекта в Android Studio, дождитесь Gradle Sync, выберите устройство
 и запустите конфигурацию **app** кнопкой **Run**. API-ключи для локального анализа не нужны.

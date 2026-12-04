@@ -39,9 +39,13 @@ git lfs install
 
 ## 3. Скачать проект вместе с образцами
 
+Используйте путь без кириллицы, например `C:\Projects\APKAnalyzer`.
+Android Gradle Plugin на Windows отклоняет проект в папке вроде `C:\Users\Никита\source\APKAnalyzer`.
+Переименовывать учётную запись Windows не нужно.
+
 ```powershell
-New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\source" | Out-Null
-Set-Location "$env:USERPROFILE\source"
+New-Item -ItemType Directory -Force -Path 'C:\Projects' | Out-Null
+Set-Location 'C:\Projects'
 git clone https://github.com/KNikitaaa/APKAnalyzer.git
 Set-Location APKAnalyzer
 git lfs pull
@@ -59,7 +63,7 @@ GitHub LFS имеет квоту хранения/трафика владель�
 ## 4. Первый запуск Android Studio
 
 1. Запустите Studio, выберите стандартную установку SDK, примите лицензии и дождитесь скачивания.
-2. Нажмите **Open** и выберите папку `source\APKAnalyzer` в своём профиле Windows — корень с `settings.gradle.kts`.
+2. Нажмите **Open** и выберите `C:\Projects\APKAnalyzer` — корень с `settings.gradle.kts`.
 3. Дождитесь **Gradle Sync**. Доступ к сети должен быть разрешён, Gradle Offline Mode выключен.
 4. В **Tools → SDK Manager** установите:
    - SDK Platform **Android API 37** (идентификатор пакета `platforms;android-37.0`);
@@ -160,6 +164,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Copy-SamplesToEmul
 
 ## Частые проблемы
 
+- **Your project path contains non-ASCII characters:** закройте проект в Studio, перенесите его папку
+  через Проводник в `C:\Projects\APKAnalyzer`, заново откройте её через Open и повторите Gradle Sync.
 - **Не видно телефона:** откройте Running Devices / отдельное окно; в Device Manager нажмите ▶.
 - **No connected devices:** дождитесь загрузки Android, проверьте `adb devices`.
 - **Эмулятор не запускается:** проверьте VT-x/SVM и Windows Hypervisor Platform, перезагрузите Windows;
