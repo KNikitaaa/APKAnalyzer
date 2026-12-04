@@ -1,33 +1,34 @@
-# APKAnalyzer: установка на Windows с нуля
+# APKAnalyzer: установка и запуск на чистом Windows
 
-Для запуска нужны Git, Android Studio и Android SDK. APK YouTube, большие наборы образцов,
-Git LFS и ключи AI/VirusTotal не требуются для сборки и запуска приложения.
-Инструкция рассчитана на Windows 11 x64. Версия приложения — 0.9.2.
+Инструкция для Windows 11 x64 и APKAnalyzer 0.9.2. После установки инструментов одна команда
+соберёт приложение, установит его в эмулятор и откроет. Автотесты запускать не требуется.
+Образцы APK, Git LFS и ключи AI/VirusTotal для установки и первого запуска не нужны.
 
-## 1. Подготовить ноутбук
+## 1. Подготовить компьютер
 
 Для Android Studio вместе с эмулятором нужно от 16 ГБ оперативной памяти; удобнее 32 ГБ,
-SSD и 30–40 ГБ свободного места. Нужен интернет для первой загрузки инструментов и зависимостей.
-[Требования Android Studio](https://developer.android.com/studio/install).
+SSD и 30–40 ГБ свободного места. Для первой установки и сборки нужен интернет.
+[Системные требования Android Studio](https://developer.android.com/studio/install).
 
-В Диспетчере задач откройте «Производительность → ЦП» и проверьте строку «Виртуализация».
+В Диспетчере задач откройте «Производительность → ЦП». В строке «Виртуализация» должно быть «Включено».
 Если выключена, включите Intel VT-x / AMD-V (SVM) в BIOS/UEFI.
-В компонентах Windows включите **Windows Hypervisor Platform** и перезагрузите ноутбук.
+Затем найдите в Windows «Включение или отключение компонентов Windows», включите
+**Windows Hypervisor Platform** и перезагрузите компьютер.
 [Настройка ускорения эмулятора](https://developer.android.com/studio/run/emulator-acceleration).
 
-## 2. Установить Git и Android Studio
+## 2. Установить программы
 
-1. Установите [Git for Windows](https://git-scm.com/download/win) со стандартными настройками.
-2. Установите [Android Studio](https://developer.android.com/studio) с поддержкой AGP 9.4;
-   совместимость версий приведена в [таблице Android](https://developer.android.com/build/releases/about-agp).
-3. При первом запуске Studio выберите Standard, примите лицензии и дождитесь установки SDK.
+1. Установите [Git for Windows](https://git-scm.com/download/win) со стандартными параметрами.
+2. Установите [Android Studio](https://developer.android.com/studio) с поддержкой AGP 9.4.
+   Совместимые версии указаны в [таблице Android](https://developer.android.com/build/releases/about-agp).
+3. При первом запуске Android Studio выберите **Standard**, примите лицензии SDK и дождитесь загрузки компонентов.
 
-Java входит в Android Studio. Отдельно устанавливать Gradle, Kotlin, Python, Docker и Node.js не нужно.
-Git LFS и 7-Zip понадобятся только для дополнительных больших наборов из раздела 7.
+Java уже входит в Android Studio. Отдельно устанавливать Gradle, Kotlin, Python, Docker или Node.js не нужно.
+Git LFS и 7-Zip нужны только для дополнительных исследовательских наборов, которые можно не скачивать.
 
-## 3. Скачать или обновить проект
+## 3. Скачать проект
 
-Откройте новое окно PowerShell. Для нового проекта:
+После установки Git откройте новое окно **PowerShell**. Выполните по очереди:
 
 ```powershell
 New-Item -ItemType Directory -Force -Path 'C:\Projects' | Out-Null
@@ -36,135 +37,93 @@ git clone https://github.com/KNikitaaa/APKAnalyzer.git
 Set-Location APKAnalyzer
 ```
 
-Путь `C:\Projects\APKAnalyzer` удобен для установки. Проект также настроен для путей с кириллицей:
-старая проверка AGP отключена параметром проекта, сборка проверяется отдельно на Windows.
-Переименовывать пользователя Windows не нужно.
-
-Если проект уже скачан, откройте PowerShell в его папке и выполните только:
+Проект окажется в `C:\Projects\APKAnalyzer`. Большие наборы образцов по умолчанию не скачиваются.
+Если проект уже есть на компьютере, откройте PowerShell в его папке и вместо повторного клонирования выполните:
 
 ```powershell
 git pull --ff-only
 ```
 
-49 небольших тестовых APK приходят вместе с исходниками. Большие приложения и исследовательский архив
-по умолчанию не скачиваются. Файлы-указатели в необязательных папках не мешают сборке.
+Переименовывать пользователя Windows не нужно. Если в пути проекта есть кириллица, помощник запуска
+использует техническую копию в пути без кириллицы и возвращает готовый APK в исходную папку.
 
-## 4. Открыть проект и установить SDK
+## 4. Подготовить Android Studio и SDK
 
-1. В Android Studio нажмите **Open**, выберите папку проекта с `settings.gradle.kts`.
-2. В **Tools → SDK Manager → SDK Platforms** установите **Android API 37**.
-3. В **SDK Tools** установите **Build-Tools 36.0.0**, **Platform-Tools**,
-   **Command-line Tools (latest)** и **Android Emulator**. Для версии Build-Tools включите Show Package Details.
-4. В **Settings → Build, Execution, Deployment → Build Tools → Gradle → Gradle JDK** выберите
+1. В Android Studio нажмите **Open** и выберите папку проекта с файлом `settings.gradle.kts`.
+2. Откройте **Tools → SDK Manager → SDK Platforms** и установите **Android API 37**.
+3. На вкладке **SDK Tools** установите **Android SDK Build-Tools 36.0.0**, **Android SDK Platform-Tools**,
+   **Android SDK Command-line Tools (latest)** и **Android Emulator**. Для выбора версии Build-Tools включите **Show Package Details**.
+4. Нажмите **Apply**, подтвердите лицензии и дождитесь завершения загрузки.
+5. В **Settings → Build, Execution, Deployment → Build Tools → Gradle → Gradle JDK** выберите
    **Embedded JDK / jbr** из Studio. Нужен JDK 17 или новее; JDK 21 подходит.
-5. Нажмите **File → Sync Project with Gradle Files** и дождитесь завершения.
+6. Нажмите **File → Sync Project with Gradle Files** и дождитесь завершения.
 
-Первую синхронизацию выполняйте с интернетом, без Gradle Offline Mode.
-Обновлять предложенные IDE версии AGP/Gradle не требуется: проект использует AGP 9.4.0 и Gradle 9.6.0.
-Studio создаст локальный путь SDK в `local.properties`; чужой файл с этим именем копировать не нужно.
+При первой синхронизации должен быть включён интернет и выключен Gradle Offline Mode.
+Предлагаемое обновление AGP или Gradle для запуска не требуется: в проекте закреплены AGP 9.4.0 и Gradle 9.6.0.
+Studio создаёт `local.properties` с локальным путём SDK; файл с другого компьютера копировать не нужно.
 
-## 5. Создать эмулятор и запустить приложение
+## 5. Создать телефон и запустить приложение
 
-1. Откройте **Tools → Device Manager → Create Virtual Device**, выберите **Pixel 7**.
-2. Скачайте образ **Android 16, Google APIs, x86_64** (API 36 или 36.1) и завершите создание.
+1. Откройте **Tools → Device Manager → Create Virtual Device** и выберите **Pixel 7**.
+2. Выберите и скачайте образ **Android 16, Google APIs, x86_64** (API 36 или 36.1), затем нажмите **Finish**.
 3. Нажмите ▶ возле Pixel 7 и дождитесь домашнего экрана Android.
-4. Экран телефона находится в **View → Tool Windows → Running Devices** либо в отдельном окне Android Emulator.
-5. В терминале из корня проекта выполните команду ниже. Помощник соберёт приложение, установит и откроет его:
+4. Экран телефона доступен через **View → Tool Windows → Running Devices** либо в отдельном окне **Android Emulator**.
+5. Откройте Terminal в Studio или PowerShell в папке проекта. Если терминал открыт в другой папке, выполните:
+
+```powershell
+Set-Location 'C:\Projects\APKAnalyzer'
+```
+
+Теперь выполните одной командой:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Build-Windows.ps1 -Run
 ```
 
-Также доступен обычный запуск в Studio: конфигурация **app**, устройство **Pixel 7**, кнопка **Run ▶**.
+Помощник найдёт JDK и SDK, соберёт debug APK, установит его в эмулятор и откроет.
+При первом запуске дождитесь скачивания зависимостей. Не закрывайте терминал, пока команда выполняется.
+При успехе в выводе будут `BUILD SUCCESSFUL`, `Success` и `Status: ok`, а на экране телефона откроется APKAnalyzer.
 
-Приложение соберётся, установится и откроется. Для этого не нужны внешние образцы и API-ключи.
-Можно сразу выбрать собственный APK или открыть «Установленные приложения». Для системного YouTube
-включите показ системных приложений; отдельный файл YouTube в репозитории больше не хранится.
+На этом установка завершена. Запускать тесты, скачивать YouTube или проверять весь набор образцов не требуется.
+Для следующих запусков можно использовать ту же команду либо кнопку **Run ▶** в Studio с выбранными **app** и **Pixel 7**.
+Готовый APK находится в `app\build\outputs\apk\debug\app-debug.apk`.
 
-## 6. Проверить на небольшом наборе образцов
+## 6. Начать анализ
 
-При загруженном эмуляторе откройте Terminal в Studio или PowerShell в корне проекта:
+В приложении выберите собственный APK через **«Выбрать APK»** или откройте **«Установленные приложения»**.
+Для предустановленных приложений включите показ системных пакетов.
+Локальный анализ работает без API-ключей; подключать VirusTotal и AI необязательно.
+
+Если нужны демонстрационные файлы, при работающем эмуляторе выполните из папки проекта:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Test-SampleCorpus.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Copy-SamplesToEmulator.ps1
 ```
 
-Ожидаемый результат первой команды: `Verified 49 corpus files by size and SHA-256 (set: Synthetic).`
-Вторая команда скопирует только эти 49 небольших файлов и обновит индекс Android:
-33 инертных подозрительных сценария, 12 обычных контрпримеров и 4 повреждённых файла.
-Скрипт не требует отсутствующий YouTube, большие легитимные приложения или архив malware.
+Скрипт скопирует 49 небольших файлов, которые уже находятся в репозитории. В приложении откройте
+**«Выбрать APK → Downloads → APKAnalyzer-samples»**. Образцы предназначены для анализа, устанавливать их не нужно.
+Если диалог показывает старую папку или пустой список, закройте его и откройте снова.
 
-В APKAnalyzer выберите **«Выбрать APK → Downloads → APKAnalyzer-samples»**.
-Если открыта старая папка или пустой список, закройте диалог и откройте снова.
-Тестовые APK предназначены для анализа, устанавливать их не нужно.
-При нестандартном SDK передайте скрипту `-SdkPath 'D:\Android\Sdk'`; для другого эмулятора — `-Device emulator-5556`.
+Большие реальные приложения и исследовательский архив скачиваются отдельно по
+[инструкции для дополнительных наборов](https://github.com/KNikitaaa/APKAnalyzer/blob/main/samples/README.md).
+Они не входят в условия установки приложения.
 
-## 7. Дополнительные большие наборы
+Для AI или VirusTotal внесите собственный ключ в настройки соответствующего источника.
+У AI-профиля нажмите **«Проверить подключение»**, затем **«Сохранить»**.
+Перед анализом включите только нужные источники и подтвердите отправку данных в приложении.
+При ошибке HTTPS проверьте дату и время в Windows и Android.
 
-Этот раздел можно пропустить. Основное приложение и 49 небольших образцов уже работают.
-В Git LFS остаются 41 реальное приложение для калибровки и архив с 8 настоящими историческими malware APK.
-Все наборы вместе содержат 98 APK; загрузка дополнительных файлов — примерно 1,6 ГБ.
+## 7. Если возникла ошибка
 
-Для 41 реального приложения установите [Git LFS](https://git-lfs.com/), затем выполните:
-
-```powershell
-git lfs install
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Copy-SamplesToEmulator.ps1 -IncludeBenign
-```
-
-Скрипт явно запросит нужные LFS-файлы, проверит хеши и перенесёт их в папки 01 и 02.
-Простой `git lfs pull` по умолчанию исключает большие наборы согласно `.lfsconfig`.
-Для отдельной проверки всего скачанного набора используется `Test-SampleCorpus.ps1 -Set All`.
-
-Архив настоящих вредоносных APK — `samples/research/real-malware-8.zip`, пароль **infected**.
-Для его переноса дополнительно установите [7-Zip](https://www.7-zip.org/) и используйте отдельный исследовательский эмулятор:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Copy-SamplesToEmulator.ps1 -IncludeResearch
-```
-
-Для обоих дополнительных наборов флаги можно объединить: `-IncludeBenign -IncludeResearch`.
-Настоящие malware попадут в папку **07-REAL-MALWARE-DO-NOT-INSTALL**, без установки и запуска.
-Выбирайте их только внутри анализатора. Не перетаскивайте APK на окно эмулятора и не устанавливайте
-исследовательские образцы на личный телефон. Не отключайте антивирус для распаковки архива.
-
-## 8. Сборка из терминала и устранение ошибок
-
-Если нужно проверить проект без ручной настройки JAVA_HOME, из корня выполните:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Build-Windows.ps1
-```
-
-Скрипт находит встроенный JDK Studio и SDK, записывает локальный путь SDK и собирает debug APK.
-При кириллице используется техническая копия исходников в `C:\ProgramData\APKAnalyzer`;
-исходный проект не перемещается, APK и отчёты возвращаются в его папку.
-Если платформа API 37 или Build-Tools 36.0.0 отсутствуют, он использует установленный sdkmanager;
-при запросе лицензии прочитайте и подтвердите её. Для своего пути доступны параметры `-SdkPath` и `-JavaHome`.
-
-Полная проверка JVM-тестов, debug/release и lint:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Build-Windows.ps1 -Verify
-```
-
-Успешная сборка заканчивается `BUILD SUCCESSFUL`. Debug APK находится в
-`app\build\outputs\apk\debug\app-debug.apk`. Release требует собственного ключа подписи для распространения.
-
-- **Your project path contains non-ASCII characters:** выполните `git pull --ff-only` и повторите Gradle Sync.
-  В актуальном `gradle.properties` задан `android.overridePathCheck=true`. На старой версии можно временно
-  перенести проект в `C:\Projects\APKAnalyzer`.
-- **Missing: ...emulator-youtube.apk:** используется старый проверочный скрипт. Выполните `git pull --ff-only`;
-  текущий набор не содержит и не требует этот файл.
-- **SDK location not found / JDK not found:** завершите установку Studio и SDK Manager; запустите Build-Windows
-  или выберите Embedded JDK в настройках Gradle.
-- **No connected devices:** запустите эмулятор, дождитесь загрузки и проверьте устройство в Device Manager.
-- **Пустые папки:** повторите Copy-SamplesToEmulator и заново откройте диалог выбора файлов.
+- **Git не распознаётся:** после установки Git закройте терминал и откройте новый PowerShell.
+- **Your project path contains non-ASCII characters:** обновите проект командой `git pull --ff-only`,
+  затем используйте `Build-Windows.ps1 -Run`. Актуальный помощник обрабатывает пути с кириллицей.
+- **JDK not found / SDK location not found:** завершите установку Studio и компонентов SDK из раздела 4.
+  При нестандартной установке добавьте к команде запуска `-JavaHome 'D:\Android Studio\jbr'`
+  или `-SdkPath 'D:\Android\Sdk'`, указав свои реальные пути. Путь SDK виден вверху окна SDK Manager.
+- **No connected devices / Start the emulator first:** запустите Pixel 7 в Device Manager и дождитесь домашнего экрана.
+  Если ID эмулятора отличается, добавьте к команде `-Device emulator-5556`, заменив ID на свой.
 - **Could not resolve / download:** выключите Gradle Offline Mode и проверьте доступ к Google Maven,
   Maven Central и services.gradle.org. Первая сборка без интернета не выполняется.
-- **Chain validation failed у AI/VT:** проверьте актуальные дату и время в Windows и Android.
-  Это ошибка проверки HTTPS, а не подтверждение неверного API-ключа.
 
-AI и VirusTotal настраиваются отдельно после обычного запуска. Используйте свои ключи, проверяйте
-подключение и включайте нужные источники перед анализом. Локальный анализ работает без них.
+Автотесты и проверки качества выполняются при разработке и в GitHub Actions. Повторять их для установки не нужно.
