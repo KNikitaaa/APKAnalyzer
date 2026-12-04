@@ -18,7 +18,7 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 30
     env:
-      GRADLE_USER_HOME: ${{ runner.temp }}/Никита/gradle-user-home
+      GRADLE_USER_HOME: C:/apkanalyzer-ci/Никита/gradle-user-home
     defaults:
       run:
         shell: pwsh
