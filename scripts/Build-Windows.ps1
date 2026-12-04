@@ -74,7 +74,9 @@ $tasks = @(':app:assembleDebug')
 if ($Verify) { $tasks = @(':core:test', ':app:testDebugUnitTest', ':app:assembleDebug', ':app:assembleRelease', ':app:lintDebug') }
 Push-Location -LiteralPath $projectRoot
 try {
-    & "$projectRoot/gradlew.bat" @tasks
+    # Keep launcher arguments ASCII. A full jar path can become '????' on Windows
+    # with a different system code page, even though Java can read the working directory.
+    & "$selectedJava/bin/java.exe" '-Xmx64m' '-Xms64m' '-Dorg.gradle.appname=gradlew' '-jar' 'gradle/wrapper/gradle-wrapper.jar' @tasks
     if ($LASTEXITCODE -ne 0) { throw 'Gradle failed. Read the first failure above. Sample APKs and API keys are not required for this build.' }
 } finally { Pop-Location }
 Write-Output "Debug APK: $projectRoot/app/build/outputs/apk/debug/app-debug.apk"
