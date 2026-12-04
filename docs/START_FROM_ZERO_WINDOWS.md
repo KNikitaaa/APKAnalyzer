@@ -74,6 +74,14 @@ Studio создаёт `local.properties` с локальным путём SDK; �
 Set-Location 'C:\Projects\APKAnalyzer'
 ```
 
+**API 37 в SDK Manager нужен для сборки. Образ телефона выбирается отдельно:** для первого запуска
+используйте Android 16 / API 36, указанный выше. Версии SDK сборки и Android на телефоне не обязаны совпадать.
+Профиль Medium Phone API 37.0 тоже может работать, но для следования этой инструкции создайте Pixel 7 с API 36.
+
+Продолжайте только после появления домашнего экрана Android. Если Studio показывает
+**Emulator failed to connect within 5 minutes**, сначала выполните раздел 7.1.
+Команда сборки приложения не устраняет зависание самого эмулятора.
+
 Теперь выполните одной командой:
 
 ```powershell
@@ -127,3 +135,43 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Copy-SamplesToEmul
   Maven Central и services.gradle.org. Первая сборка без интернета не выполняется.
 
 Автотесты и проверки качества выполняются при разработке и в GitHub Actions. Повторять их для установки не нужно.
+
+### 7.1. Эмулятор не подключился за пять минут
+
+Это означает, что Studio не дождалась доступного виртуального устройства. Сообщение не объясняет,
+зависла ли загрузка Android, графика или соединение со Studio. Сначала нужно запустить сам телефон.
+
+1. Закройте сообщение кнопкой **OK**. Откройте **Tools → Device Manager**
+   (либо **View → Tool Windows → Device Manager**) и остановите проблемное устройство кнопкой **Stop**.
+2. Откройте меню **⋮** у устройства и выберите **Cold Boot / Cold Boot Now**.
+   Это запуск без сохранённого снимка состояния; данные виртуального телефона сохраняются.
+3. Если экран снова чёрный, остановите устройство, откройте **Edit** (карандаш),
+   затем **Additional Settings / Show Advanced Settings → Emulated Performance → Graphics**.
+   Выберите **Software**, сохраните настройки и повторите **Cold Boot**.
+4. Если был выбран Medium Phone API 37.0, создайте отдельный **Pixel 7 → Android 16 → Google APIs → x86_64 → API 36**.
+   Старое устройство удалять не требуется. Запустите новое устройство отдельно от приложения.
+5. Проверьте виртуализацию и **Windows Hypervisor Platform** по разделу 1; после включения компонента
+   перезагрузите Windows. Закройте лишние программы и проверьте свободное место на диске с AVD:
+   эмулятору требуется не менее 5 ГБ свободного места для запуска.
+6. В **SDK Manager → SDK Tools** обновите **Android Emulator** и **Android SDK Platform-Tools**,
+   затем перезапустите Studio и повторите запуск устройства.
+
+Когда появится домашний экран Android, вернитесь к команде `Build-Windows.ps1 -Run` из раздела 5.
+Переустанавливать проект и скачивать образцы для исправления этой ошибки не требуется.
+
+Если ошибка повторяется, нужны сообщения самого эмулятора. В **SDK Manager** скопируйте путь **Android SDK Location**.
+В PowerShell подставьте этот путь вместо примера и выполните:
+
+```powershell
+$sdkFolder = 'C:\Users\User\AppData\Local\Android\Sdk'
+& "$sdkFolder\emulator\emulator.exe" -accel-check
+& "$sdkFolder\emulator\emulator.exe" -list-avds
+& "$sdkFolder\platform-tools\adb.exe" devices -l
+```
+
+Сохраните вывод и скриншот Device Manager для диагностики. Не используйте **Wipe Data** для первого исправления:
+эта команда стирает установленные приложения и файлы внутри выбранного виртуального телефона.
+
+Справка Android: [управление устройствами и Cold Boot](https://developer.android.com/studio/run/managing-avds),
+[настройка графики и ускорения](https://developer.android.com/studio/run/emulator-acceleration),
+[проблемы запуска эмулятора](https://developer.android.com/studio/run/emulator-troubleshooting).
