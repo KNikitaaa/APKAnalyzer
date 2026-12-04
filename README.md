@@ -279,7 +279,7 @@ APKAnalyzer/
 │       ├── data/settings/       настройки, AI-профили, согласия (DataStore)
 │       ├── ui/                  главная, анализ, отчёт, AI, репутация, установленные, история, настройки
 │       └── di/                  контейнер зависимостей
-├── samples/                     образцы APK для ручной проверки (файлы в git не попадают)
+├── samples/                     98 APK + архив 8 настоящих malware APK (Git LFS)
 ├── docs/quality/                замер качества (FPR/FNR)
 ├── docs/play/                   декларация QUERY_ALL_PACKAGES для Google Play
 ├── docs/rules/                  пакеты правил: формат, выпуск, подписанный пример
@@ -295,6 +295,9 @@ minSdk 26 (Android 8.0) · targetSdk 36.
 ---
 
 ## Как запустить
+
+**На пустом ноутбуке:** [пошаговая инструкция Windows с нуля](docs/START_FROM_ZERO_WINDOWS.md)
+— установка Git/LFS и Android Studio, SDK, эмулятор, сборка, тесты и перенос всех образцов.
 
 **Нужно**: Android Studio (JDK встроен), Android SDK Platform 37, Build-Tools 36.0.0, эмулятор с образом
 Android 16 (API 36.1, Google APIs, x86_64). Kotlin и Gradle отдельно ставить не нужно.
@@ -312,22 +315,24 @@ Android 16 (API 36.1, Google APIs, x86_64). Kotlin и Gradle отдельно с
 
 ### Проверка на образцах
 
-В локальной папке `samples/synthetic/` могут лежать безопасные синтетические APK (генерируются
-`SampleApkGenerator` из тестового кода `core`; сами APK не хранятся в Git):
-подозрительный (SMS + автозапуск + скрытая иконка + C2-адреса), чистый, обрезанный, с испорченными данными,
-zip-bomb, «не APK», ZIP без манифеста. Закинуть их на запущенный эмулятор:
+Все наборы опубликованы через **Git LFS**: 98 отдельных APK и AES ZIP с 8 настоящими
+вредоносными APK (пароль `infected`). Всего 106 APK, примерно 1,7 ГБ загрузки.
+Сначала скачайте LFS-объекты и проверьте хеши, затем перенесите на запущенный эмулятор:
 
 ```powershell
-$adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
-& $adb shell mkdir -p /sdcard/Download/apk-samples
-Get-ChildItem samples -Recurse -Filter *.apk | ForEach-Object { & $adb push $_.FullName "/sdcard/Download/apk-samples/$($_.Name)" }
-& $adb shell content call --method scan_volume --uri content://media --arg external_primary
+git lfs pull
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Test-SampleCorpus.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Copy-SamplesToEmulator.ps1
+# Опционально: добавить 8 реальных malware для статического анализа, нужен 7-Zip:
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Copy-SamplesToEmulator.ps1 -IncludeResearch
 ```
 
-Затем в приложении: **«Выбрать APK» → Downloads → apk-samples**.
+Затем в приложении: **«Выбрать APK» → Downloads → APKAnalyzer-samples**.
+Если был открыт старый диалог, закройте и откройте его заново.
 
-Настоящие вредоносные APK в репозиторий не добавляются. Для калибровки правил используются исследовательские
-наборы (MalwareBazaar, AndroZoo, CIC-AndMal) — только в изолированной среде и без установки на устройства.
+Настоящие вредоносные APK находятся в `samples/research/real-malware-8.zip`; при клонировании
+они не распаковываются. Не устанавливайте образцы и не перетаскивайте APK на окно эмулятора:
+выбирайте их внутри анализатора. Происхождение, SHA-256 и ограничения описаны в [samples/README.md](samples/README.md).
 
 ### Как внешние ответы уточняют оценку
 

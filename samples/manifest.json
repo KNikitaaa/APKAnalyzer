@@ -1,0 +1,504 @@
+{
+  "publishedDate": "2026-12-04",
+  "looseApkCount": 98,
+  "archivedRealMalwareApkCount": 8,
+  "researchArchivePassword": "infected",
+  "totalApkCount": 106,
+  "files": [
+    {
+      "path": "samples/emulator/benign/emulator-youtube.apk",
+      "sizeBytes": 145732509,
+      "sha256": "34c742e2eb2f8a9d61024aaf2ed1ca400a6f33c8d97b793c2d4211211830b895"
+    },
+    {
+      "path": "samples/eval/benign/aegis-v3.4.3.apk",
+      "sizeBytes": 6881897,
+      "sha256": "fa091c91912c0d56ec3553394fac4158f9a9d178e93bcbb35419601d788cb528"
+    },
+    {
+      "path": "samples/eval/benign/app-armeabi-v7a-fdroid-release.apk",
+      "sizeBytes": 30333624,
+      "sha256": "bc9bd0908ed71b64004e59de620056feb21940dd1cd3e550cc98fbae19b98a07"
+    },
+    {
+      "path": "samples/eval/benign/AppVerifier-13.apk",
+      "sizeBytes": 2512030,
+      "sha256": "e1b8c7d477fbd873bd46afcc8c2067b6cefb897532a1e81ccc41a40a2a4c4ad0"
+    },
+    {
+      "path": "samples/eval/benign/com.fsck.k9_39047.apk",
+      "sizeBytes": 11252580,
+      "sha256": "f2b7f38371f331636a5100bbc89b1c0bf8996548246c3a7966f13b188c897876"
+    },
+    {
+      "path": "samples/eval/benign/com.junkfood.seal_11314.apk",
+      "sizeBytes": 45207932,
+      "sha256": "095c2275152653155219d0f276f7a8e09be6436b3196cf1d1b56ebb5a39bf488"
+    },
+    {
+      "path": "samples/eval/benign/com.kunzisoft.keepass.libre_45800.apk",
+      "sizeBytes": 16778665,
+      "sha256": "8b3c1818aebfb9196814eb2eea39da897b8f18e2404aa5b47f603fc56641c593"
+    },
+    {
+      "path": "samples/eval/benign/com.termux_1022.apk",
+      "sizeBytes": 114920926,
+      "sha256": "fdd476982cd74f2f00aac12d3683b1fa260a0b2d146411b94e09d773be3a7b56"
+    },
+    {
+      "path": "samples/eval/benign/com.x8bit.bitwarden-fdroid.apk",
+      "sizeBytes": 98233523,
+      "sha256": "9f4e2dc177af3a6dd1ec45aea49eb2aa5929bca5ab7f0b3d33b3db8d5790c2b4"
+    },
+    {
+      "path": "samples/eval/benign/net.osmand.plus_541103.apk",
+      "sizeBytes": 161859709,
+      "sha256": "c61ea6c3caf89e866249812fd72b52fc22dabc46f4addf1d76c96fb097b7f037"
+    },
+    {
+      "path": "samples/eval/benign/NewPipe_v0.29.3.apk",
+      "sizeBytes": 16980865,
+      "sha256": "0ab2b9b5103bd3173cb4540f9a2fe660d93a44ac17254e7d13b26d1d8f012192"
+    },
+    {
+      "path": "samples/eval/benign/org.connectbot_11101000.apk",
+      "sizeBytes": 13092258,
+      "sha256": "96cf501a83e89284ff3ec93ac06e7a6a6aa8a35c0c02486b865945fe59ac8223"
+    },
+    {
+      "path": "samples/eval/benign/org.fdroid.fdroid_2000053.apk",
+      "sizeBytes": 12774751,
+      "sha256": "dac55a0d17b1edf7e7286b48cfbd70c7c52fbb32a00af062c68830a437c47959"
+    },
+    {
+      "path": "samples/eval/benign/org.fossify.contacts_13.apk",
+      "sizeBytes": 8602985,
+      "sha256": "6a89be96b5ec39f5e2b11bd61dc7031f4b88261b324ab13af5743fbc62f0cddb"
+    },
+    {
+      "path": "samples/eval/benign/org.fossify.filemanager_17.apk",
+      "sizeBytes": 10033818,
+      "sha256": "ba653eade09420992b7d0168febf2bf2b7c0b5392c0c1199a5c2a752d20dc9f4"
+    },
+    {
+      "path": "samples/eval/benign/org.fossify.gallery_50.apk",
+      "sizeBytes": 38543199,
+      "sha256": "2d330eda61579d2ae499bc2accab6e4d6bb77de96d2877ff90e481fac96e1b76"
+    },
+    {
+      "path": "samples/eval/benign/org.jitsi.meet_26000004.apk",
+      "sizeBytes": 19461610,
+      "sha256": "72aab4912b08431a2340fc1fb1f181be3a07e8b7ac607e0bb9e4c3814c2e4248"
+    },
+    {
+      "path": "samples/eval/benign/org.localsend.localsend_app_643.apk",
+      "sizeBytes": 46558706,
+      "sha256": "82ec3568fba2aa5295b9aae8b76f701d7a4703d86b9f8bad749472038fbaeab3"
+    },
+    {
+      "path": "samples/eval/benign/org.mozilla.fennec_fdroid_1600120.apk",
+      "sizeBytes": 129832312,
+      "sha256": "657e5cdc11fae8e14676a4f96c82f665bac792f6f989e2838700e7356656e0d8"
+    },
+    {
+      "path": "samples/eval/benign/org.sufficientlysecure.keychain_60400.apk",
+      "sizeBytes": 12043256,
+      "sha256": "f88374b9113aa9ddba865258bd989eb3ac2ca1577d92e59d6e84228e080674ce"
+    },
+    {
+      "path": "samples/eval/benign/org.tasks_151410.apk",
+      "sizeBytes": 25790505,
+      "sha256": "71a9d63461d9e49e29b49517607bc3f9d50ef4851967fe61a3fcf2b6952c6b9f"
+    },
+    {
+      "path": "samples/eval/benign/org.videolan.vlc_13070208.apk",
+      "sizeBytes": 51460280,
+      "sha256": "727693d59c4d678c046386812a103209a25423460c9d22e38e12460f12402ab6"
+    },
+    {
+      "path": "samples/eval/benign/org.witness.sscphase1_5021.apk",
+      "sizeBytes": 7905751,
+      "sha256": "71005e6ab364e65d2ad8c78f7116602073c65d901fa2e624cac768b153f1e1a5"
+    },
+    {
+      "path": "samples/eval/benign-synthetic/counterexample-camera.apk",
+      "sizeBytes": 1879,
+      "sha256": "9615a1d1c74ff074e907156b949edfe09b9db6f822c1568eefa892ff655c64c9"
+    },
+    {
+      "path": "samples/eval/benign-synthetic/counterexample-contacts.apk",
+      "sizeBytes": 1883,
+      "sha256": "dcd3b86ed89246178b7c06bf0060a5257880e12463b1ff2ec4b5db651d42822b"
+    },
+    {
+      "path": "samples/eval/benign-synthetic/counterexample-file-encryptor.apk",
+      "sizeBytes": 2207,
+      "sha256": "b79c1893921f60702a9530ea23460d217b88cf5b7b8abecb46cdc3e2d271c2d3"
+    },
+    {
+      "path": "samples/eval/benign-synthetic/counterexample-keyboard.apk",
+      "sizeBytes": 1842,
+      "sha256": "bbcea24025cfb64c2b5e97536a2610e779b558039778056ad0baf13feffc0400"
+    },
+    {
+      "path": "samples/eval/benign-synthetic/counterexample-maps.apk",
+      "sizeBytes": 1916,
+      "sha256": "56d915eaef9555be06586354fd05f07629c264036923b3b583a26cc6e5774ecd"
+    },
+    {
+      "path": "samples/eval/benign-synthetic/counterexample-package-installer.apk",
+      "sizeBytes": 1895,
+      "sha256": "9f93092e476e7f2e6badd9245b8bb23acdc419d724f302236acbbe817be9e361"
+    },
+    {
+      "path": "samples/eval/benign-synthetic/counterexample-password-manager.apk",
+      "sizeBytes": 1913,
+      "sha256": "d833bcbbea7cb82f3e26c97b180762d85eeb6d20d60707aaa7a2d07c6644ef2c"
+    },
+    {
+      "path": "samples/eval/benign-synthetic/counterexample-security-training.apk",
+      "sizeBytes": 2203,
+      "sha256": "51c2d493f1a7eb1ece2ee77fa57703c1de31c1a92108a6a6d86f6a4ac6c6f86f"
+    },
+    {
+      "path": "samples/eval/benign-synthetic/counterexample-sms-client.apk",
+      "sizeBytes": 2002,
+      "sha256": "95d027ca4491fd68ae7be39ae9fa462860bd818a1d4d99eb7c4fb929933fa51c"
+    },
+    {
+      "path": "samples/eval/benign-synthetic/counterexample-terminal.apk",
+      "sizeBytes": 1892,
+      "sha256": "4fbbb7a47013f9cbd33e764a9f24b0179502ddb0058cf571f71dacdae7aae6bf"
+    },
+    {
+      "path": "samples/eval/benign-synthetic/counterexample-voip.apk",
+      "sizeBytes": 1936,
+      "sha256": "2900d0f99a6e35cb0a5dfca76129f4ca44e90770f1e3921af1500763dde94c36"
+    },
+    {
+      "path": "samples/eval/benign-synthetic/counterexample-vpn.apk",
+      "sizeBytes": 1951,
+      "sha256": "3785d78374b172757d225c5c08bed60cdd33931e4433911ace87703b3e35fa7f"
+    },
+    {
+      "path": "samples/eval/malformed/broken-dex.apk",
+      "sizeBytes": 853,
+      "sha256": "466065e75d53151eb31f919fc4c19d47caac8a38b8753763ec07efb41579483a"
+    },
+    {
+      "path": "samples/eval/malformed/empty.apk",
+      "sizeBytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "samples/eval/malformed/not-apk.apk",
+      "sizeBytes": 63,
+      "sha256": "85c76169bd30cf5b0b75c7e1abd33b8fbfb6c58254c58acf19995a1e9d6d5d24"
+    },
+    {
+      "path": "samples/eval/malformed/resource-zip.apk",
+      "sizeBytes": 140,
+      "sha256": "c0a04f81ec239126f44b7c08a69b53bb3e4903861fdf93df9467ad7275842596"
+    },
+    {
+      "path": "samples/eval/malicious/synthetic-banker-accessibility-secondary-dex.apk",
+      "sizeBytes": 3178,
+      "sha256": "9cdf9b28adb888b98476bc285104e07f1581a4a343bb97949bf4636e2736a0d9"
+    },
+    {
+      "path": "samples/eval/malicious/synthetic-banker-accessibility-stored-zip.apk",
+      "sizeBytes": 5154,
+      "sha256": "0edfe01ab26ecfede577762aca9e86e28938bf8d72919c525bb6928d82bdb804"
+    },
+    {
+      "path": "samples/eval/malicious/synthetic-banker-accessibility.apk",
+      "sizeBytes": 2695,
+      "sha256": "0229f86dad3567e529ebfb63ec79948303a1a9949949bff48863e4f510e98e8b"
+    },
+    {
+      "path": "samples/eval/malicious/synthetic-data-exfil-secondary-dex.apk",
+      "sizeBytes": 2918,
+      "sha256": "311d5e127e8d254d72431f1ed0e1d925bb8a8821893ad1f2aec321cd3c41e699"
+    },
+    {
+      "path": "samples/eval/malicious/synthetic-data-exfil-stored-zip.apk",
+      "sizeBytes": 4382,
+      "sha256": "2b4e401c767be2dcf705d8cc506edcf723f9e57b529cf0775680e772df9bf8ee"
+    },
+    {
+      "path": "samples/eval/malicious/synthetic-data-exfil.apk",
+      "sizeBytes": 2435,
+      "sha256": "5ade18a5aa7c1aa239492526000a8960f855f29a8f3610f9762f0df821efd556"
+    },
+    {
+      "path": "samples/eval/malicious/synthetic-dropper-secondary-dex.apk",
+      "sizeBytes": 3062,
+      "sha256": "e11b51648b10df1a2a44a9f0553689a16f59a9a8a0b90691e3045aafb511960f"
+    },
+    {
+      "path": "samples/eval/malicious/synthetic-dropper-stored-zip.apk",
+      "sizeBytes": 4359,
+      "sha256": "0e710b93379ef8903782ac538d2054a8e7c5b92e2a9a42c3fc9cfcaab87e5aac"
+    },
+    {
+      "path": "samples/eval/malicious/synthetic-dropper.apk",
+      "sizeBytes": 2579,
+      "sha256": "78faaaa3b68dad503419c51e1a16b6778cdfdb542aa9d5c1e29897b3a69aeb44"
+    },
+    {
+      "path": "samples/eval/malicious/synthetic-fake-gms-sms-secondary-dex.apk",
+      "sizeBytes": 3023,
+      "sha256": "497c6fb0d7caa69057b40a72d0883eab24f5b26ecc14a7e71b43f4333a8e7a19"
+    },
+    {
+      "path": "samples/eval/malicious/synthetic-fake-gms-sms-stored-zip.apk",
+      "sizeBytes": 4832,
+      "sha256": "815bc0896d626e1485f7ea2e61846b2d1e1bbcc5f2c3e1d99e772fff46fdb995"
+    },
+    {
+      "path": "samples/eval/malicious/synthetic-fake-gms-sms.apk",
+      "sizeBytes": 2540,
+      "sha256": "90342afae632c31d356fc27060b666990ba2380b41ecd1366e4d59710bb8b8de"
+    },
+    {
+      "path": "samples/eval/malicious/synthetic-file-ransomware-secondary-dex.apk",
+      "sizeBytes": 3044,
+      "sha256": "9d03db67ad0f0d7b362d3b57198a6cfa06893f04fb57abae9447c8b31f56f7a1"
+    },
+    {
+      "path": "samples/eval/malicious/synthetic-file-ransomware-stored-zip.apk",
+      "sizeBytes": 4710,
+      "sha256": "b98a9268819e75bb8e7e0991b25256700f9f19816f07bbb0d89b4f5a7c8ef46b"
+    },
+    {
+      "path": "samples/eval/malicious/synthetic-file-ransomware.apk",
+      "sizeBytes": 2561,
+      "sha256": "d1bacecc94c40b1707b57386f8e349fe5efd1c2cfdb99e37fc2d87f9c17e3f56"
+    },
+    {
+      "path": "samples/eval/malicious/synthetic-locker-secondary-dex.apk",
+      "sizeBytes": 3009,
+      "sha256": "6d76d53b86a527cfdcbce133f860460aaf86d46760054b4afe1ba4339b926ede"
+    },
+    {
+      "path": "samples/eval/malicious/synthetic-locker-stored-zip.apk",
+      "sizeBytes": 4618,
+      "sha256": "1f4189cddd7070f7203f917b3fbf46218d33b8632984b2586f043e1668ac8651"
+    },
+    {
+      "path": "samples/eval/malicious/synthetic-locker.apk",
+      "sizeBytes": 2526,
+      "sha256": "6261e33181273e590fc33863a0ac7a340771b2c3ad3a7d4a1a5db349511b8df2"
+    },
+    {
+      "path": "samples/eval/malicious/synthetic-otp-stealer-secondary-dex.apk",
+      "sizeBytes": 2981,
+      "sha256": "6be797919cc38131e941972ec4570627341f95a5f1c5bc88df34150360038ab9"
+    },
+    {
+      "path": "samples/eval/malicious/synthetic-otp-stealer-stored-zip.apk",
+      "sizeBytes": 4580,
+      "sha256": "e3d885dedac1830f21073812954acda43c85e7d92b669b5682e38bc469c448b7"
+    },
+    {
+      "path": "samples/eval/malicious/synthetic-otp-stealer.apk",
+      "sizeBytes": 2498,
+      "sha256": "44f671ae194b2bffa581fc6c620e109c4f101f5bb415e83ca65d47f9b85edb73"
+    },
+    {
+      "path": "samples/eval/malicious/synthetic-rootkit-dropper-secondary-dex.apk",
+      "sizeBytes": 2933,
+      "sha256": "a17ce43a358b49c49bfa328d490fb07291e283a992c602500abe4bcec5af011b"
+    },
+    {
+      "path": "samples/eval/malicious/synthetic-rootkit-dropper-stored-zip.apk",
+      "sizeBytes": 4212,
+      "sha256": "bf6c903d977db1b64eeae5495c2a2199d9070ca585f0f53fab3783e59f2b55d9"
+    },
+    {
+      "path": "samples/eval/malicious/synthetic-rootkit-dropper.apk",
+      "sizeBytes": 2450,
+      "sha256": "7dddf72d84dc21953e5fe3e5c7c8e01a8ecceaf5cd29bf3d635e8b77bcea77ac"
+    },
+    {
+      "path": "samples/eval/malicious/synthetic-sms-fraud-no-icon-secondary-dex.apk",
+      "sizeBytes": 2769,
+      "sha256": "dc0e6aae6b261f088b849c63644befc95e7e4f6d26613341b1b0e7a1da70e17a"
+    },
+    {
+      "path": "samples/eval/malicious/synthetic-sms-fraud-no-icon-stored-zip.apk",
+      "sizeBytes": 3806,
+      "sha256": "e6ab702983b2ff344a1ac7c60239d6fed3193f004e94b09f696eec46096c8746"
+    },
+    {
+      "path": "samples/eval/malicious/synthetic-sms-fraud-no-icon.apk",
+      "sizeBytes": 2286,
+      "sha256": "5d16133fa8b88f62edd1662fc5c2e66f4f9fa2e3a83f8e36b784e15dcce7eb78"
+    },
+    {
+      "path": "samples/eval/malicious/synthetic-sms-stealer-secondary-dex.apk",
+      "sizeBytes": 2963,
+      "sha256": "d8cb48f782eb0a3276491566268f819064c77c43f4bbac9e41070c446f6ffefd"
+    },
+    {
+      "path": "samples/eval/malicious/synthetic-sms-stealer-stored-zip.apk",
+      "sizeBytes": 4582,
+      "sha256": "fcf864d07eec3e779b95a2b5e76845a585676f217b1bd444f8907d910975c7ff"
+    },
+    {
+      "path": "samples/eval/malicious/synthetic-sms-stealer.apk",
+      "sizeBytes": 2480,
+      "sha256": "4dc2488818874c5e0f9383f9bdf3bdc4cfbc5ec975d919e765f1deb25d3ad9ec"
+    },
+    {
+      "path": "samples/eval/malicious/synthetic-stalkerware-secondary-dex.apk",
+      "sizeBytes": 3134,
+      "sha256": "c3552a39aed20c41016c6f79ac123c9532c0733de36ffab045fd15fd9a0aa95a"
+    },
+    {
+      "path": "samples/eval/malicious/synthetic-stalkerware-stored-zip.apk",
+      "sizeBytes": 5380,
+      "sha256": "74dadcaa80de214ea96c07bf3943936cb4ebf9066a09159253e212cb7f2692f4"
+    },
+    {
+      "path": "samples/eval/malicious/synthetic-stalkerware.apk",
+      "sizeBytes": 2651,
+      "sha256": "42b1f7977fb88907180a5f582da486167b675d1ba18e593f855d9ddc4b6cea69"
+    },
+    {
+      "path": "samples/holdout/benign/com.atharok.barcodescanner_52.apk",
+      "sizeBytes": 8308418,
+      "sha256": "f76c033c47bf2d79aa1b40aa8869e2d659b82d4ce41048e0a6b1c70c48309cb6"
+    },
+    {
+      "path": "samples/holdout/benign/com.darkempire78.opencalculator_53.apk",
+      "sizeBytes": 2359134,
+      "sha256": "2642613868a8a80f0ce963a4863bc153e7281b97b3bbdf36ca92a99dded7134a"
+    },
+    {
+      "path": "samples/holdout/benign/com.duckduckgo.mobile.android_53011000.apk",
+      "sizeBytes": 101488225,
+      "sha256": "1bba66cd9d5628e292c42afe6a131213d6dc8524cb961965ef01c6a107e2b1d5"
+    },
+    {
+      "path": "samples/holdout/benign/com.nextcloud.client_350010090.apk",
+      "sizeBytes": 108674963,
+      "sha256": "6c6ccd4e2a91b25ad0a2e2e64a87c8906179778ad511f30cbb5332ead048c57e"
+    },
+    {
+      "path": "samples/holdout/benign/com.nononsenseapps.feeder_4191.apk",
+      "sizeBytes": 61177127,
+      "sha256": "6f52c11138b230d81ccaf2a73ffa1d8fcf036e6be90be8622dfa3ae2d8aee2f8"
+    },
+    {
+      "path": "samples/holdout/benign/de.blinkt.openvpn_225.apk",
+      "sizeBytes": 39458110,
+      "sha256": "6d2d6dc8b84bd3c6628427d8dee5139eb48bd729d4a97442b441187e9899f698"
+    },
+    {
+      "path": "samples/holdout/benign/de.danoeh.antennapod_3130095.apk",
+      "sizeBytes": 16592245,
+      "sha256": "61ebc5e7fba80c671e227363dd43b62ee0a1b572a5dcb66593877a9131765b95"
+    },
+    {
+      "path": "samples/holdout/benign/eu.faircode.email_2341.apk",
+      "sizeBytes": 29431404,
+      "sha256": "853d3ce8f518e157038a01153368afbd2c67ef18ee32891018763b481aec83ef"
+    },
+    {
+      "path": "samples/holdout/benign/eu.faircode.netguard_2026080101.apk",
+      "sizeBytes": 2852296,
+      "sha256": "158b4308da0006298d22ed557adbff24b282fddeb1bc0b3468829a60f405a8c4"
+    },
+    {
+      "path": "samples/holdout/benign/io.ente.auth_1118.apk",
+      "sizeBytes": 65404071,
+      "sha256": "b0d14c249d656371dba9456a9c88cccaba9c96802b1da67d6941ba12498469d9"
+    },
+    {
+      "path": "samples/holdout/benign/org.briarproject.briar.android_10524.apk",
+      "sizeBytes": 50686498,
+      "sha256": "fd01d439040c5964a3c986250cdcd4ff549405194f69ef8b972dc6aefd6f3ff7"
+    },
+    {
+      "path": "samples/holdout/benign/org.documentfoundation.libreoffice_135.apk",
+      "sizeBytes": 87531289,
+      "sha256": "e921bfb14170824572eb1e33643538803681226427948c245084f5e6356c3775"
+    },
+    {
+      "path": "samples/holdout/benign/org.fossify.calendar_25.apk",
+      "sizeBytes": 8228441,
+      "sha256": "2825816d0a972bd85eb289e556221293fadecfd3179a4a2531bde6f89c6f0238"
+    },
+    {
+      "path": "samples/holdout/benign/org.fossify.messages_27.apk",
+      "sizeBytes": 6791323,
+      "sha256": "76cb0756d22fae9b8b24683d550d7391963b9b856d331dd536f74de8bf628674"
+    },
+    {
+      "path": "samples/holdout/benign/org.fossify.notes_13.apk",
+      "sizeBytes": 9528948,
+      "sha256": "5a56e0e39cc488e1f3b947d3801006d3b7450ec73c67f03195c64c5fd3b6bced"
+    },
+    {
+      "path": "samples/holdout/benign/org.fossify.phone_22.apk",
+      "sizeBytes": 9165050,
+      "sha256": "d1ad08467034e5138a6e68f03b6e150f0bb010dfcbf490ff3d2bd4822b755728"
+    },
+    {
+      "path": "samples/holdout/benign/org.kde.kdeconnect_tp_13703.apk",
+      "sizeBytes": 7356072,
+      "sha256": "95842916f30215c56b051d2068b258cfb156de93984a4ea79e7ce250bb22e14f"
+    },
+    {
+      "path": "samples/holdout/benign/org.koreader.launcher.fdroid_119463.apk",
+      "sizeBytes": 30711408,
+      "sha256": "5f68ac48d6eb3e146ebff66dffbe21e25e9b0ddc856ebe3072f09ae5c607957e"
+    },
+    {
+      "path": "samples/holdout/benign/org.totschnig.myexpenses_892.apk",
+      "sizeBytes": 36672743,
+      "sha256": "2663816b73db4bc24fc72e40cdc04e88e020d4a3cb3094f9973171b28364379a"
+    },
+    {
+      "path": "samples/synthetic/01-suspicious-sms-autostart.apk",
+      "sizeBytes": 3332,
+      "sha256": "199aefc373f707b30645397dd386587088b05046c0248b1447b81a72c27f624c"
+    },
+    {
+      "path": "samples/synthetic/02-clean-launcher.apk",
+      "sizeBytes": 3117,
+      "sha256": "b95d5019cbf40c04a289cd9a8f04c0cf21f7247476e1d98eb17ba536303bbc9c"
+    },
+    {
+      "path": "samples/synthetic/03-truncated.apk",
+      "sizeBytes": 1666,
+      "sha256": "065645f0b8a60a5b380ad31a384c554b1a04e4987a036c213aad85c487e6193c"
+    },
+    {
+      "path": "samples/synthetic/04-corrupted-data.apk",
+      "sizeBytes": 3332,
+      "sha256": "3f7990bf2845bd3e3172cc79c1c3de6b83f0a9265f91c82464e814132bcee9d5"
+    },
+    {
+      "path": "samples/synthetic/05-zip-bomb.apk",
+      "sizeBytes": 204679,
+      "sha256": "b7302b731879c488ecafb1b0fbdc241fa3e6ef11c96265c0874d6d995e4f07a3"
+    },
+    {
+      "path": "samples/synthetic/06-not-an-apk.apk",
+      "sizeBytes": 65,
+      "sha256": "e999bb3cea648c4bbde76459b5942b462eeede91a03bb3886eba612790578547"
+    },
+    {
+      "path": "samples/synthetic/07-zip-without-manifest.apk",
+      "sizeBytes": 141,
+      "sha256": "287f13bba80575798b652febdc2182edc66da334f53bc02296ca28e4d868c019"
+    },
+    {
+      "path": "samples/research/real-malware-8.zip",
+      "sizeBytes": 16214183,
+      "sha256": "a8f9f5060a03c1878e5c493d7e78815bd2dda8ca32c3a8c78d5a36a23080d9e8"
+    }
+  ]
+}

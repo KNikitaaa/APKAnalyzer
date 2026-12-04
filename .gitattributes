@@ -7,3 +7,5 @@ gradlew text eol=lf
 *.rsa binary
 *.png binary
 *.ps1 text eol=crlf
+samples/**/*.apk filter=lfs diff=lfs merge=lfs -text
+samples/research/*.zip filter=lfs diff=lfs merge=lfs -text
