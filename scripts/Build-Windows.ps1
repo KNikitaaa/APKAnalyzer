@@ -141,3 +141,5 @@ if ($Run) {
     & $adb -s $Device shell am start -W -n 'com.apkanalyzer/.MainActivity'
     if ($LASTEXITCODE -ne 0) { throw 'Application launch failed.' }
 }
+# Robocopy uses 1..7 for successful copies; callers such as CI expect zero on success.
+$global:LASTEXITCODE = 0
