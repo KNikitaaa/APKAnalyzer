@@ -17,6 +17,8 @@ jobs:
   windows-portability:
     runs-on: windows-2025
     timeout-minutes: 30
+    env:
+      GRADLE_USER_HOME: ${{ runner.temp }}/Никита/gradle-user-home
     defaults:
       run:
         shell: pwsh
@@ -34,7 +36,7 @@ jobs:
         run: '& "$env:ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager.bat" "platforms;android-37.0" "build-tools;36.0.0" "platform-tools"'
       - name: Verify default samples without LFS downloads
         run: ./scripts/Test-SampleCorpus.ps1
-      - name: Build and verify from a Cyrillic directory without optional APKs
+      - name: Build a Cyrillic checkout through the safe Windows launcher without optional APKs
         run: ./scripts/Build-Windows.ps1 -SdkPath $env:ANDROID_HOME -JavaHome $env:JAVA_HOME -Verify
       - name: Publish Windows debug APK and reports
         if: always()

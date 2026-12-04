@@ -27,8 +27,8 @@ git clone https://github.com/KNikitaaa/APKAnalyzer.git
 cd APKAnalyzer
 ```
 
-`C:\Projects\APKAnalyzer` — рекомендуемая папка. Кириллица в пути поддерживается настройкой AGP
-и проверяется отдельной Windows-сборкой. Переименовывать пользователя Windows не требуется.
+`C:\Projects\APKAnalyzer` — рекомендуемая папка. При кириллице помощник сборки использует
+техническую копию в пути без кириллицы и возвращает APK в проект. Переименовывать пользователя Windows не требуется.
 
 Откройте корень проекта в Android Studio, дождитесь Gradle Sync, выберите устройство
 и запустите конфигурацию **app** кнопкой **Run**. API-ключи для локального анализа не нужны.
@@ -44,6 +44,8 @@ cd APKAnalyzer
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Build-Windows.ps1
 ```
+
+Флаг `-Run` также устанавливает приложение и открывает его на запущенном эмуляторе.
 
 Готовый APK: `app/build/outputs/apk/debug/app-debug.apk`.
 При первой сборке нужен интернет для загрузки зависимостей.
