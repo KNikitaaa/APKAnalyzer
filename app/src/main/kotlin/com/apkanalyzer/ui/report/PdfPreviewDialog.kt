@@ -129,10 +129,10 @@ fun PdfPreviewDialog(
                             .padding(horizontal = 16.dp, vertical = 10.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        OutlinedButton(onClick = onSave, modifier = Modifier.weight(1f)) {
+                        OutlinedButton(onClick = onSave, shape = MaterialTheme.shapes.small, modifier = Modifier.weight(1f)) {
                             Text(stringResource(R.string.pdf_preview_save), maxLines = 1)
                         }
-                        Button(onClick = onShare, modifier = Modifier.weight(1f)) {
+                        Button(onClick = onShare, shape = MaterialTheme.shapes.small, modifier = Modifier.weight(1f)) {
                             Text(stringResource(R.string.pdf_preview_share), maxLines = 1)
                         }
                     }

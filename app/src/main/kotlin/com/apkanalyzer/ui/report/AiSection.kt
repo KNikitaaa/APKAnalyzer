@@ -37,6 +37,9 @@ import com.apkanalyzer.R
 import com.apkanalyzer.ui.components.IconBubble
 import com.apkanalyzer.ui.components.SectionTitle
 import com.apkanalyzer.ui.components.AppCard
+import com.apkanalyzer.ui.components.FintechAction
+import com.apkanalyzer.ui.components.FintechOutlineAction
+import com.apkanalyzer.ui.components.FintechEyebrow
 import com.apkanalyzer.report.ReportAi
 import com.apkanalyzer.report.ReportDocument
 import com.apkanalyzer.ui.theme.RiskColors
@@ -52,11 +55,12 @@ fun AiCard(
 ) {
     AppCard {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            // Сливовый (tertiary) цвет закреплён за текстом модели — его не спутать с выводом приложения.
+            FintechEyebrow("Дополнительный источник / AI", color = MaterialTheme.colorScheme.tertiary)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 IconBubble(R.drawable.ic_sparkle, tint = MaterialTheme.colorScheme.onTertiaryContainer, container = MaterialTheme.colorScheme.tertiaryContainer, size = 36.dp)
                 SectionTitle(stringResource(R.string.ai_title))
             }
+            androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             val ai = doc.aiExplanation
             if (ai != null) {
                 AiBadge(ai)
@@ -68,20 +72,18 @@ fun AiCard(
                 is AiUiState.Running -> {
                     Text(stringResource(R.string.ai_running, state.providerName), style = MaterialTheme.typography.bodyMedium)
                     LinearProgressIndicator(Modifier.fillMaxWidth())
-                    OutlinedButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.analysis_cancel)) }
+                    FintechOutlineAction(stringResource(R.string.analysis_cancel), onCancel)
                 }
                 AiUiState.NeedsSetup -> {
                     Text(stringResource(R.string.ai_needs_setup), style = MaterialTheme.typography.bodyMedium, color = RiskColors.Attention)
-                    Button(onClick = onOpenSettings, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.ai_open_settings)) }
+                    FintechAction(stringResource(R.string.ai_open_settings), onOpenSettings)
                 }
                 is AiUiState.Failed -> {
                     Text(state.message, style = MaterialTheme.typography.bodyMedium, color = RiskColors.High)
-                    OutlinedButton(onClick = onRequest, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.analysis_retry)) }
+                    FintechOutlineAction(stringResource(R.string.analysis_retry), onRequest)
                     TextButton(onClick = onOpenSettings) { Text(stringResource(R.string.ai_open_settings)) }
                 }
-                else -> Button(onClick = onRequest, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(if (ai == null) R.string.ai_request else R.string.ai_refresh))
-                }
+                else -> FintechAction(stringResource(if (ai == null) R.string.ai_request else R.string.ai_refresh), onRequest)
             }
         }
     }
@@ -182,6 +184,7 @@ fun AiConsentDialog(
     var dontAsk by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = MaterialTheme.shapes.extraLarge,
         title = { Text(stringResource(if (preview.firstTime) R.string.ai_consent_title else R.string.ai_preview_title)) },
         text = {
             Column(

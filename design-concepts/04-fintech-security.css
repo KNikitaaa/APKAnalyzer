@@ -1,0 +1,35 @@
+/* Alternate art direction: midnight blue + precise cobalt, with squared icon geometry. */
+.bank{--bg:#f6f7f5;--fg:#1a2841;--muted:#758193;--edge:#cbd2dd;--jade:#3558c4;--lime:#4567e4;color:#1a2841}
+.bank .status{color:#1a2841}
+.bank .logo i{background:#1b2b48;color:#f5f7ff;border-radius:0;clip-path:polygon(0 0,77% 0,100% 23%,100% 100%,0 100%)}
+.bank .avatar{border:1px solid #9aa8c2;border-radius:3px;color:#314c94}
+.bank .kicker,.bank .crumb{color:#5d6e91}
+.bank .hero-fin,.bank .riskhero{background:#1b2944;border-radius:8px;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,0 100%)}
+.bank .hero-fin:after{box-shadow:0 0 0 25px #293957,0 0 0 26px #798aaa;border-color:#879bb7}
+.bank .hero-fin .label,.bank .riskhero .tag{color:#a7bbec}
+.bank .hero-fin p,.bank .riskhero .riskrow small{color:#c3cee4}
+.bank .hero-fin .cta{background:#4567e4;color:#fff;border-radius:3px;box-shadow:inset 3px 0 0 #b6c4ff}
+.bank .section-title span,.bank .folderbank em,.bank .apkbank .arrow{color:#355bd2}
+.bank .quick>div,.bank .sources>div{border-color:#dbe0e9;border-radius:5px}
+.bank .quick .glyph{background:#e8edff;color:#3155c5;border-radius:0;clip-path:polygon(0 0,78% 0,100% 22%,100% 100%,0 100%);font-family:Consolas,monospace;font-weight:700}
+.bank .searchbank{border-color:#d7deeb;border-radius:4px}
+.bank .searchbank span{color:#3f5fc6}
+.bank .folderbank{border-color:#d9e0e9}
+.bank .folderbank .fg{background:#e8edfa;color:#3458bb;border-radius:0;clip-path:polygon(0 13%,37% 13%,44% 0,100% 0,100% 100%,0 100%);font-family:Consolas,monospace}
+.bank .folderbank .fg:before{display:none}
+.bank .tabs span{border-radius:3px;border-color:#d6ddec}
+.bank .tabs .on{background:#3459d4;border-color:#3459d4;color:#fff}
+.bank .apkbank{border-color:#dce1ea}
+.bank .apkbank .fg{background:#eef1fb;border-color:#aab8df;color:#3658bd;border-radius:0;clip-path:polygon(0 0,75% 0,100% 25%,100% 100%,0 100%);font-family:Consolas,monospace}
+.bank .riskhero .ring:before{background:#1b2944}
+.bank .riskhero .coverage{border-color:#63718c}
+.bank .findingbank{border-color:#dce1e9}
+.bank .findingbank .symbol{border-radius:0;background:#f9eee2;clip-path:polygon(0 0,78% 0,100% 22%,100% 100%,0 100%)}
+.bank .sources b,.bank .detailbank{color:#2e53c0}
+.bank .btm{background:#fff;border-color:#dce1e9;color:#7a8595}
+.bank .btm b{color:#3157ca}
+.bank.index-card{background:#e8ecf5;color:#1b2b48}
+.bank.index-card .preview{background:#1b2944;border-radius:5px}
+.bank.index-card .preview:after{color:#b9c9ed}
+.bank.index-card p{color:#5e6f91}
+.bank.index-card .open{color:#3157c4}

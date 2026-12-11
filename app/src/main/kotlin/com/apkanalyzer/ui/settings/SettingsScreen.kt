@@ -54,11 +54,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.apkanalyzer.ApkAnalyzerApp
 import com.apkanalyzer.R
-import com.apkanalyzer.ui.components.AppCard
 import com.apkanalyzer.ai.AiProfileConfig
 import com.apkanalyzer.ai.AiProviderType
 import com.apkanalyzer.data.settings.AppSettings
 import com.apkanalyzer.ui.theme.RiskColors
+import com.apkanalyzer.ui.components.FintechEyebrow
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -96,6 +96,12 @@ fun SettingsRoute(onBack: () -> Unit) {
 private fun SettingsContent(s: AppSettings, vm: SettingsViewModel) {
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
+            Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                FintechEyebrow("Управление приложением")
+                Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.headlineLarge)
+            }
+        }
+        item {
             SettingsCard(stringResource(R.string.settings_ai_profiles)) {
                 Text(stringResource(R.string.settings_ai_profiles_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (s.profiles.isEmpty()) {
@@ -121,7 +127,7 @@ private fun SettingsContent(s: AppSettings, vm: SettingsViewModel) {
                         }
                     }
                 }
-                Button(onClick = vm::newProfile, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_add_profile)) }
+                Button(onClick = vm::newProfile, shape = MaterialTheme.shapes.small, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_add_profile)) }
             }
         }
         item {
@@ -137,7 +143,7 @@ private fun SettingsContent(s: AppSettings, vm: SettingsViewModel) {
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 if (s.aiConsentGiven) {
-                    OutlinedButton(onClick = { vm.revokeConsent() }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_revoke_consent)) }
+                    OutlinedButton(onClick = { vm.revokeConsent() }, shape = MaterialTheme.shapes.small, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_revoke_consent)) }
                 }
             }
         }
@@ -157,14 +163,15 @@ private fun SettingsContent(s: AppSettings, vm: SettingsViewModel) {
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    shape = MaterialTheme.shapes.medium,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    Button(onClick = { vm.saveVtKey(key); key = "" }, enabled = key.isNotBlank(), modifier = Modifier.weight(1f)) {
+                    Button(onClick = { vm.saveVtKey(key); key = "" }, shape = MaterialTheme.shapes.small, enabled = key.isNotBlank(), modifier = Modifier.weight(1f)) {
                         Text(stringResource(R.string.settings_reputation_save))
                     }
                     if (saved) {
-                        OutlinedButton(onClick = vm::removeVtKey, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.settings_reputation_remove)) }
+                        OutlinedButton(onClick = vm::removeVtKey, shape = MaterialTheme.shapes.small, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.settings_reputation_remove)) }
                     }
                 }
             }
@@ -187,9 +194,9 @@ private fun SettingsContent(s: AppSettings, vm: SettingsViewModel) {
                     Text(stringResource(R.string.settings_rules_problem, it), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
                 }
                 Text(stringResource(R.string.settings_rules_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Button(onClick = { picker.launch(arrayOf("*/*")) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_rules_load)) }
+                Button(onClick = { picker.launch(arrayOf("*/*")) }, shape = MaterialTheme.shapes.small, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_rules_load)) }
                 if (pack != null) {
-                    OutlinedButton(onClick = vm::resetRulePack, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_rules_reset)) }
+                    OutlinedButton(onClick = vm::resetRulePack, shape = MaterialTheme.shapes.small, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_rules_reset)) }
                 }
                 message?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
             }
@@ -217,11 +224,10 @@ private fun SettingsContent(s: AppSettings, vm: SettingsViewModel) {
 
 @Composable
 private fun SettingsCard(title: String, content: @Composable () -> Unit) {
-    AppCard {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
-            content()
-        }
+    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        FintechEyebrow(title, Modifier.semantics { heading() })
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        content()
     }
 }
 
@@ -246,6 +252,7 @@ private fun SwitchRow(title: String, hint: String, checked: Boolean, onChange: (
 private fun ProfileEditorDialog(d: ProfileDraft, vm: SettingsViewModel) {
     AlertDialog(
         onDismissRequest = vm::closeEditor,
+        shape = MaterialTheme.shapes.extraLarge,
         title = { Text(stringResource(if (d.isNew) R.string.settings_new_profile else R.string.settings_edit_profile)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -273,13 +280,14 @@ private fun ProfileEditorDialog(d: ProfileDraft, vm: SettingsViewModel) {
                 }
                 OutlinedTextField(
                     value = d.name, onValueChange = { v -> vm.updateDraft { it.copy(name = v) } },
-                    label = { Text(stringResource(R.string.settings_profile_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(R.string.settings_profile_name)) }, shape = MaterialTheme.shapes.medium, singleLine = true, modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
                     value = d.baseUrl, onValueChange = { v -> vm.updateDraft { it.copy(baseUrl = v) } },
                     label = { Text(stringResource(R.string.settings_base_url)) },
                     placeholder = { Text(d.provider.defaultBaseUrl.ifBlank { "https://…/v1" }) },
                     isError = !d.urlValid,
+                    shape = MaterialTheme.shapes.medium,
                     supportingText = { if (!d.urlValid) Text(stringResource(R.string.settings_https_only)) else Text(stringResource(R.string.settings_destination, d.toConfig().destinationHost)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false),
@@ -290,6 +298,7 @@ private fun ProfileEditorDialog(d: ProfileDraft, vm: SettingsViewModel) {
                     label = { Text(stringResource(R.string.settings_api_key)) },
                     placeholder = { if (d.hasSavedKey) Text(stringResource(R.string.settings_key_saved)) },
                     supportingText = { Text(stringResource(R.string.settings_key_hint)) },
+                    shape = MaterialTheme.shapes.medium,
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
@@ -297,16 +306,17 @@ private fun ProfileEditorDialog(d: ProfileDraft, vm: SettingsViewModel) {
                 )
                 OutlinedTextField(
                     value = d.model, onValueChange = { v -> vm.updateDraft { it.copy(model = v) } },
-                    label = { Text(stringResource(R.string.settings_model)) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(R.string.settings_model)) }, shape = MaterialTheme.shapes.medium, singleLine = true, modifier = Modifier.fillMaxWidth(),
                 )
                 val suggestions = d.availableModels.ifEmpty { d.provider.suggestedModels }
                 if (suggestions.isNotEmpty()) {
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        suggestions.take(30).forEach { m -> AssistChip(onClick = { vm.updateDraft { it.copy(model = m) } }, label = { Text(m) }) }
+                        suggestions.take(30).forEach { m -> AssistChip(onClick = { vm.updateDraft { it.copy(model = m) } }, shape = MaterialTheme.shapes.small, label = { Text(m) }) }
                     }
                 }
                 OutlinedButton(
                     onClick = vm::testConnection,
+                    shape = MaterialTheme.shapes.small,
                     enabled = !d.testing && d.urlValid && (d.apiKey.isNotBlank() || d.hasSavedKey),
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text(stringResource(if (d.testing) R.string.settings_testing else R.string.settings_test_connection)) }

@@ -2,6 +2,7 @@ package com.apkanalyzer.ui.components
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,7 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -34,7 +35,7 @@ import androidx.compose.ui.unit.dp
 import com.apkanalyzer.domain.model.RiskLevel
 import com.apkanalyzer.ui.theme.RiskColors
 
-/** Карточка раздела: тональная поверхность без тени (Material 3), скругление 16dp. */
+/** Карточка раздела: тональная поверхность без тени, скругление из темы. */
 @Composable
 fun AppCard(
     modifier: Modifier = Modifier,
@@ -44,6 +45,7 @@ fun AppCard(
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         colors = CardDefaults.cardColors(containerColor = container, contentColor = MaterialTheme.colorScheme.onSurface),
         content = content,
     )
@@ -74,10 +76,10 @@ fun Tag(text: String, color: Color, container: Color, modifier: Modifier = Modif
     )
 }
 
-/** Иконка в круглой тональной подложке. */
+/** Геометрический знак в тональной подложке концепции Fintech Security. */
 @Composable
 fun IconBubble(@DrawableRes icon: Int, tint: Color, container: Color, size: Dp = 40.dp) {
-    Box(Modifier.size(size).background(container, CircleShape), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(size).background(container, CutCornerShape(topEnd = 10.dp)), contentAlignment = Alignment.Center) {
         Icon(painterResource(icon), contentDescription = null, tint = tint, modifier = Modifier.size(size * 0.55f))
     }
 }
@@ -103,7 +105,7 @@ fun RiskLevel.container(): Color = when (this) {
  */
 @Composable
 fun ScoreBadge(level: RiskLevel, score: Int, size: Dp = 44.dp) {
-    Box(Modifier.size(size).background(level.container(), CircleShape), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(size).background(level.container(), CutCornerShape(topEnd = 9.dp)), contentAlignment = Alignment.Center) {
         Text(
             if (level == RiskLevel.Insufficient) "?" else score.toString(),
             style = MaterialTheme.typography.labelLarge,

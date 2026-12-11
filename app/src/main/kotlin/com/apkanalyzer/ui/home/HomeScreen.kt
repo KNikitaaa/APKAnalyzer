@@ -1,6 +1,7 @@
 package com.apkanalyzer.ui.home
 
 import android.net.Uri
+import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Checkbox
@@ -41,7 +43,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -68,6 +70,9 @@ import com.apkanalyzer.ui.components.IconBubble
 import com.apkanalyzer.ui.components.IconLine
 import com.apkanalyzer.ui.components.ScoreBadge
 import com.apkanalyzer.ui.components.SectionTitle
+import com.apkanalyzer.ui.components.FintechAction
+import com.apkanalyzer.ui.components.FintechEyebrow
+import com.apkanalyzer.ui.components.FintechInk
 import com.apkanalyzer.ui.theme.ApkAnalyzerTheme
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -105,14 +110,30 @@ fun HomeScreen(
     val app = LocalContext.current.applicationContext as ApkAnalyzerApp
     val vm: HomeViewModel = viewModel(factory = HomeViewModel.factory(app.container))
     val recent by vm.recent.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     var useVirusTotal by rememberSaveable { mutableStateOf(false) }
     var useAi by rememberSaveable { mutableStateOf(false) }
+    var showApkBrowser by rememberSaveable { mutableStateOf(false) }
+    var selectedTree by rememberSaveable {
+        mutableStateOf(context.contentResolver.persistedUriPermissions
+            .lastOrNull { it.isReadPermission }?.uri?.toString())
+    }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) onApkPicked(uri, useVirusTotal, useAi)
+        if (uri != null) {
+            showApkBrowser = false
+            onApkPicked(uri, useVirusTotal, useAi)
+        }
+    }
+    val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) {
+            runCatching { context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+            selectedTree = uri.toString()
+            showApkBrowser = true
+        }
     }
     HomeContent(
         recent = recent,
-        onPickClick = { picker.launch(APK_MIME_TYPES) },
+        onPickClick = { showApkBrowser = true },
         onInstalledClick = { onOpenInstalled(useVirusTotal, useAi) },
         useVirusTotal = useVirusTotal,
         onVirusTotalChange = { useVirusTotal = it },
@@ -122,6 +143,18 @@ fun HomeScreen(
         onSettingsClick = onOpenSettings,
         onRecentClick = onOpenReport,
     )
+    if (showApkBrowser) {
+        ApkBrowserDialog(
+            treeUri = selectedTree?.let(Uri::parse),
+            onChooseFolder = { folderPicker.launch(null) },
+            onChooseSingleFile = { picker.launch(APK_MIME_TYPES) },
+            onFilePicked = { uri ->
+                showApkBrowser = false
+                onApkPicked(uri, useVirusTotal, useAi)
+            },
+            onDismiss = { showApkBrowser = false },
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -140,11 +173,24 @@ private fun HomeContent(
 ) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
+        bottomBar = {
+            Column {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Row(Modifier.fillMaxWidth().height(58.dp).background(MaterialTheme.colorScheme.surfaceContainerLow),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    BottomDestination("ГЛАВНАЯ", onClick = {}, selected = true, modifier = Modifier.weight(1f))
+                    BottomDestination("ИСТОРИЯ", onClick = onHistoryClick, modifier = Modifier.weight(1f))
+                    BottomDestination("НАСТРОЙКИ", onClick = onSettingsClick, modifier = Modifier.weight(1f))
+                }
+            }
+        },
         topBar = {
             TopAppBar(
                 title = {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Icon(painterResource(R.drawable.ic_shield), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Box(Modifier.size(28.dp).background(FintechInk.Navy, CutCornerShape(topEnd = 8.dp)), contentAlignment = Alignment.Center) {
+                            Text("◈", color = Color.White, style = MaterialTheme.typography.titleSmall)
+                        }
                         Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleMedium)
                     }
                 },
@@ -162,45 +208,31 @@ private fun HomeContent(
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = 21.dp)
                 .padding(bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Spacer(Modifier.height(4.dp))
-            HomeHero()
-            Spacer(Modifier.height(4.dp))
-
-            AppCard {
-                Column(Modifier.padding(16.dp)) {
-                    SectionTitle(stringResource(R.string.home_sources_title))
-                    Text(stringResource(R.string.home_sources_hint), style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    SourceChoice(stringResource(R.string.home_source_vt), stringResource(R.string.home_source_vt_detail),
-                        useVirusTotal, onVirusTotalChange)
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                    SourceChoice(stringResource(R.string.home_source_ai), stringResource(R.string.home_source_ai_detail),
-                        useAi, onAiChange)
-                }
+            HomeHero(onPickClick)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                SectionTitle("Другие способы", Modifier.weight(1f))
+                TextButton(onClick = onHistoryClick) { Text(stringResource(R.string.home_all_history)) }
             }
-
-            ActionCard(
-                icon = R.drawable.ic_file,
-                title = stringResource(R.string.home_pick_apk),
-                body = stringResource(R.string.home_pick_body),
-                container = MaterialTheme.colorScheme.primary,
-                content = MaterialTheme.colorScheme.onPrimary,
-                bubble = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.16f),
-                onClick = onPickClick,
-            )
-            ActionCard(
-                icon = R.drawable.ic_apps,
-                title = stringResource(R.string.home_installed),
-                body = stringResource(R.string.home_installed_body),
-                container = MaterialTheme.colorScheme.secondaryContainer,
-                content = MaterialTheme.colorScheme.onSecondaryContainer,
-                bubble = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.10f),
-                onClick = onInstalledClick,
-            )
+            Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                QuickAction(R.drawable.ic_apps, "Установленные",
+                    "Проверить приложение", onInstalledClick, Modifier.weight(1f))
+                QuickAction(R.drawable.ic_history, stringResource(R.string.home_recent),
+                    "Предыдущие отчёты", onHistoryClick, Modifier.weight(1f))
+            }
+            Column(Modifier.padding(horizontal = 2.dp)) {
+                SectionTitle(stringResource(R.string.home_sources_title))
+                Text(stringResource(R.string.home_sources_hint), style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                SourceChoice(stringResource(R.string.home_source_vt), stringResource(R.string.home_source_vt_detail),
+                    useVirusTotal, onVirusTotalChange)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                SourceChoice(stringResource(R.string.home_source_ai), stringResource(R.string.home_source_ai_detail),
+                    useAi, onAiChange)
+            }
 
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -210,9 +242,9 @@ private fun HomeContent(
             if (recent.isEmpty()) {
                 HowItWorks()
             } else {
-                AppCard {
+                Column {
                     recent.forEachIndexed { i, e ->
-                        if (i > 0) HorizontalDivider(Modifier.padding(start = 72.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                        if (i > 0) HorizontalDivider(Modifier.padding(start = 56.dp), color = MaterialTheme.colorScheme.outlineVariant)
                         RecentRow(e, onClick = { onRecentClick(e.id) })
                     }
                 }
@@ -225,24 +257,45 @@ private fun HomeContent(
 }
 
 @Composable
-private fun HomeHero() {
-    val colors = MaterialTheme.colorScheme
-    Surface(shape = MaterialTheme.shapes.extraLarge, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.background(Brush.linearGradient(listOf(colors.primaryContainer, colors.secondaryContainer)))
-            .padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                IconBubble(R.drawable.ic_shield, colors.onPrimaryContainer, colors.surface.copy(alpha = 0.55f), size = 40.dp)
-                Text(stringResource(R.string.home_local_badge), style = MaterialTheme.typography.labelLarge,
-                    color = colors.onPrimaryContainer)
+private fun HomeHero(onPickClick: () -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+        FintechEyebrow("Проверка приложений")
+        Text("Проверяйте\nдо установки.", style = MaterialTheme.typography.headlineLarge,
+            color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.semantics { heading() })
+        Surface(shape = CutCornerShape(topEnd = 18.dp), color = FintechInk.Navy, modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                FintechEyebrow("01 / Локальный анализ", color = Color(0xFFA7BBEC))
+                Spacer(Modifier.height(8.dp))
+                Text("Разберите APK\nдо запуска", style = MaterialTheme.typography.headlineMedium, color = Color.White)
+                Text("Разрешения, подпись, код и сетевые признаки — на вашем устройстве.",
+                    style = MaterialTheme.typography.bodySmall, color = Color(0xFFC3CEE4))
+                FintechAction(stringResource(R.string.home_pick_apk), onPickClick)
             }
-            Text(stringResource(R.string.home_title), style = MaterialTheme.typography.headlineMedium,
-                color = colors.onPrimaryContainer, modifier = Modifier.semantics { heading() })
-            Text(stringResource(R.string.home_subtitle), style = MaterialTheme.typography.bodyMedium,
-                color = colors.onPrimaryContainer.copy(alpha = 0.8f))
-            HorizontalDivider(color = colors.onPrimaryContainer.copy(alpha = 0.15f))
-            Text(stringResource(R.string.home_hero_detail), style = MaterialTheme.typography.labelMedium,
-                color = colors.onPrimaryContainer)
         }
+    }
+}
+
+@Composable
+private fun QuickAction(@DrawableRes icon: Int, title: String, detail: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(onClick = onClick, modifier = modifier.height(116.dp), shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+        Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.SpaceBetween) {
+            IconBubble(icon, tint = MaterialTheme.colorScheme.primary, container = MaterialTheme.colorScheme.primaryContainer, size = 30.dp)
+            Column {
+                Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
+}
+
+@Composable
+private fun BottomDestination(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, selected: Boolean = false) {
+    Box(modifier.fillMaxSize().clickable(role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
+        Text(label, style = MaterialTheme.typography.labelSmall,
+            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -267,26 +320,31 @@ private fun ActionCard(
     container: Color,
     content: Color,
     bubble: Color,
+    emphasized: Boolean,
     onClick: () -> Unit,
 ) {
     Surface(
         onClick = onClick,
-        shape = MaterialTheme.shapes.large,
+        shape = if (emphasized) MaterialTheme.shapes.medium else RectangleShape,
         color = container,
         contentColor = content,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Row(
-            Modifier.padding(horizontal = 16.dp, vertical = 18.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            IconBubble(icon, tint = content, container = bubble, size = 48.dp)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, style = MaterialTheme.typography.titleLarge, color = content)
-                Text(body, style = MaterialTheme.typography.bodyMedium, color = content.copy(alpha = 0.82f))
+        Column {
+            if (!emphasized) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Row(
+                Modifier.padding(horizontal = if (emphasized) 20.dp else 2.dp, vertical = if (emphasized) 22.dp else 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                IconBubble(icon, tint = content, container = bubble, size = if (emphasized) 46.dp else 38.dp)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(title, style = if (emphasized) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium, color = content)
+                    Text(body, style = MaterialTheme.typography.bodySmall, color = content.copy(alpha = 0.78f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+                Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, tint = content.copy(alpha = 0.7f))
             }
-            Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, tint = content.copy(alpha = 0.7f))
+            if (!emphasized) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         }
     }
 }
@@ -315,19 +373,15 @@ private fun RecentRow(e: AnalysisSummary, onClick: () -> Unit) {
 /** Три шага — это действительно последовательность, поэтому с номерами. */
 @Composable
 private fun HowItWorks() {
-    AppCard {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            listOf(R.string.home_step1, R.string.home_step2, R.string.home_step3).forEachIndexed { i, res ->
-                Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.Top) {
-                    Box(
-                        Modifier.size(28.dp).background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text("${i + 1}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                    }
-                    Text(stringResource(res), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
-                }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        listOf(R.string.home_step1, R.string.home_step2, R.string.home_step3).forEachIndexed { i, res ->
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.Top) {
+                Text("${i + 1}".padStart(2, '0'), style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 3.dp))
+                Text(stringResource(res), style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f))
             }
+            if (i < 2) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         }
     }
 }

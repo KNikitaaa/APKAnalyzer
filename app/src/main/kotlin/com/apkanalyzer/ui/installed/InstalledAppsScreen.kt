@@ -1,6 +1,7 @@
 package com.apkanalyzer.ui.installed
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -24,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Switch
@@ -54,6 +57,7 @@ import com.apkanalyzer.installed.InstalledAppSummary
 import com.apkanalyzer.installed.InstalledAppsSort
 import com.apkanalyzer.ui.components.InfoCard
 import com.apkanalyzer.ui.theme.RiskColors
+import com.apkanalyzer.ui.components.FintechEyebrow
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -82,12 +86,14 @@ fun InstalledAppsRoute(onBack: () -> Unit, onAnalyze: (String) -> Unit) {
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FintechEyebrow("На устройстве", Modifier.padding(top = 12.dp))
+                Text(stringResource(R.string.installed_title), style = MaterialTheme.typography.headlineLarge)
                 OutlinedTextField(
                     value = state.query.text,
                     onValueChange = vm::setText,
                     placeholder = { Text(stringResource(R.string.installed_search)) },
                     leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
-                    shape = MaterialTheme.shapes.extraLarge,
+                    shape = MaterialTheme.shapes.medium,
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -100,6 +106,7 @@ fun InstalledAppsRoute(onBack: () -> Unit, onAnalyze: (String) -> Unit) {
                         FilterChip(
                             selected = state.query.sort == sort,
                             onClick = { vm.setSort(sort) },
+                            shape = MaterialTheme.shapes.small,
                             label = { Text(sort.labelRu) },
                         )
                     }
@@ -129,8 +136,8 @@ fun InstalledAppsRoute(onBack: () -> Unit, onAnalyze: (String) -> Unit) {
                         modifier = Modifier.align(Alignment.Center).padding(32.dp),
                     )
                     else -> LazyColumn(
-                        contentPadding = PaddingValues(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         item(key = "count") {
                             Text(
@@ -141,6 +148,7 @@ fun InstalledAppsRoute(onBack: () -> Unit, onAnalyze: (String) -> Unit) {
                         }
                         items(apps, key = { it.packageName }) { a ->
                             InstalledAppRow(a, app.container.installedApps, onClick = { onAnalyze(a.packageName) })
+                            HorizontalDivider(Modifier.padding(start = 76.dp), color = MaterialTheme.colorScheme.outlineVariant)
                         }
                     }
                 }
@@ -176,8 +184,8 @@ private fun InstalledAppRow(app: InstalledAppSummary, repo: InstalledAppsReposit
     val sourceContainer = if (installer.fromStore) MaterialTheme.colorScheme.surfaceContainerHighest else RiskColors.AttentionBackground
     Surface(
         onClick = onClick,
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = MaterialTheme.shapes.small,
+        color = MaterialTheme.colorScheme.surface,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
@@ -185,7 +193,7 @@ private fun InstalledAppRow(app: InstalledAppSummary, repo: InstalledAppsReposit
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(44.dp).background(MaterialTheme.colorScheme.primaryContainer, CutCornerShape(topEnd = 10.dp)), contentAlignment = Alignment.Center) {
                 icon?.let { Image(it, contentDescription = null, modifier = Modifier.size(44.dp)) }
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {

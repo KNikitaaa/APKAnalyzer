@@ -3,22 +3,23 @@ package com.apkanalyzer.ui.analysis
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -34,8 +35,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -50,94 +52,103 @@ import com.apkanalyzer.domain.model.RiskLevel
 import com.apkanalyzer.report.ReportDocument
 import com.apkanalyzer.report.ReportFinding
 import com.apkanalyzer.rules.SignerVerdict
-import com.apkanalyzer.ui.components.AppCard
-import com.apkanalyzer.ui.components.ScoreDial
 import com.apkanalyzer.ui.components.SectionTitle
 import com.apkanalyzer.ui.components.Tag
 import com.apkanalyzer.ui.components.container
 import com.apkanalyzer.ui.components.tint
 import com.apkanalyzer.ui.theme.CodeFont
 import com.apkanalyzer.ui.theme.RiskColors
+import com.apkanalyzer.ui.components.FintechInk
+import com.apkanalyzer.ui.components.FintechEyebrow
 
 @Composable
 fun RiskLevel.color(): Color = tint()
 
 /**
- * Вердикт — главный элемент отчёта: шкала балла с отметками порогов, уровень риска цветом и словами,
+ * Вердикт — главный элемент отчёта: шкала фактического балла, уровень риска цветом и словами,
  * причина выбора уровня, версия правил и полнота анализа.
  */
 @Composable
 fun RiskCard(doc: ReportDocument) {
     val risk = doc.risk
-    val accent = risk.level.tint()
+    var reasonExpanded by rememberSaveable(risk.reasonRu) { mutableStateOf(false) }
+    val accent = when (risk.level) {
+        RiskLevel.Low -> Color(0xFF9AD9B1)
+        RiskLevel.Attention -> FintechInk.Amber
+        RiskLevel.High -> Color(0xFFFF9B95)
+        RiskLevel.Insufficient -> Color(0xFFB7C4DA)
+    }
     val insufficient = risk.level == RiskLevel.Insufficient
     val a11y = stringResource(R.string.risk_a11y, risk.labelRu, risk.score)
-    Surface(
-        shape = MaterialTheme.shapes.extraLarge,
-        color = risk.level.container(),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(doc.title, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                doc.app?.packageName?.takeIf { it.isNotBlank() && it != doc.title }?.let {
-                    Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
+    val animatedScore by animateFloatAsState(
+        targetValue = if (insufficient) 0f else risk.score.coerceIn(0, 100) / 100f,
+        label = "risk-scale",
+    )
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text("РЕЗУЛЬТАТ АНАЛИЗА", style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(doc.title, style = MaterialTheme.typography.headlineMedium,
+                maxLines = 2, overflow = TextOverflow.Ellipsis)
+            doc.app?.packageName?.takeIf { it.isNotBlank() && it != doc.title }?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            BoxWithConstraints {
-            val stack = maxWidth < 300.dp || LocalDensity.current.fontScale > 1.15f
-            val dial: @Composable () -> Unit = {
-                ScoreDial(score = if (insufficient) 0 else risk.score, color = accent,
-                    showValue = !insufficient, modifier = Modifier.size(128.dp)) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(if (insufficient) "?" else risk.score.toString(), style = MaterialTheme.typography.displayMedium, color = accent)
-                        Text(stringResource(R.string.risk_of_100), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Surface(shape = CutCornerShape(topEnd = 18.dp), color = FintechInk.Navy, modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                FintechEyebrow("Оценка риска · ${if (insufficient) "—" else risk.score} из 100", color = Color(0xFFA7BBEC))
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp),
+                    modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = a11y }) {
+                    Box(Modifier.size(126.dp), contentAlignment = Alignment.Center) {
+                        Canvas(Modifier.fillMaxSize()) {
+                            val width = 10.dp.toPx()
+                            drawCircle(Color(0xFF3B506D), style = Stroke(width))
+                            if (!insufficient) drawArc(accent, startAngle = -90f,
+                                sweepAngle = 360f * animatedScore, useCenter = false,
+                                style = Stroke(width, cap = StrokeCap.Round))
+                        }
+                        Text(if (insufficient) "?" else risk.score.toString(),
+                            style = MaterialTheme.typography.displayMedium, color = Color.White)
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(risk.labelRu, style = MaterialTheme.typography.headlineSmall,
+                            color = Color.White, modifier = Modifier.semantics { heading() })
+                        Text(risk.reasonRu, style = MaterialTheme.typography.bodySmall,
+                            color = Color(0xFFC3CEE4),
+                            maxLines = if (reasonExpanded) Int.MAX_VALUE else 4,
+                            overflow = TextOverflow.Ellipsis)
                     }
                 }
-            }
-            val summary: @Composable () -> Unit = {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(risk.labelRu, style = MaterialTheme.typography.headlineSmall, color = accent,
-                        modifier = Modifier.semantics { heading() })
-                    Text(risk.reasonRu, style = MaterialTheme.typography.bodyMedium)
+                if (risk.reasonRu.length > 60) {
+                    Text(if (reasonExpanded) "Свернуть пояснение ↑" else "Читать пояснение ↓",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color(0xFFA7BBEC),
+                        modifier = Modifier.clickable(role = Role.Button) { reasonExpanded = !reasonExpanded })
                 }
-            }
-            if (stack) {
-                Column(verticalArrangement = Arrangement.spacedBy(16.dp),
-                    modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = a11y }) {
-                    dial()
-                    summary()
+                HorizontalDivider(color = Color(0xFF63718C))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("Полнота анализа", style = MaterialTheme.typography.labelMedium, color = Color(0xFFC3CEE4))
+                    Text("${(risk.coverage * 100).toInt()}%", style = MaterialTheme.typography.labelMedium, color = Color.White)
                 }
-            } else Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(20.dp),
-                modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = a11y },
-            ) {
-                dial()
-                Box(Modifier.weight(1f)) { summary() }
+                Text(stringResource(R.string.risk_rules_tag, doc.rulesVersion), style = MaterialTheme.typography.labelSmall,
+                    color = Color(0xFFA7BBEC))
             }
-            }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                val chip = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f)
-                Tag(stringResource(R.string.risk_rules_tag, doc.rulesVersion), MaterialTheme.colorScheme.onSurfaceVariant, chip)
-                Tag(stringResource(R.string.risk_coverage_tag, (risk.coverage * 100).toInt()), MaterialTheme.colorScheme.onSurfaceVariant, chip)
-            }
-            doc.localRisk?.takeIf { it != risk }?.let { local ->
-                Text("Локальная оценка: ${local.labelRu}, ${local.score}/100. Итог уточнён выбранными источниками.",
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            IdentitySummary(doc)
-            doc.sourceDecisions.forEach { decision ->
-                Text("${decision.source}: " + (if (decision.applied) "учтено. " else "без поправки. ") + decision.reasonRu,
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+        }
+        doc.localRisk?.takeIf { it != risk }?.let { local ->
+            Text("Локальная оценка: ${local.labelRu}, ${local.score}/100. Итог уточнён выбранными источниками.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        doc.sourceDecisions.forEach { decision ->
+            Text("${decision.source}: " + (if (decision.applied) "учтено. " else "без поправки. ") + decision.reasonRu,
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
 
 /** Identity and behavior are separate claims: a valid developer signature can coexist with risk. */
 @Composable
-private fun IdentitySummary(doc: ReportDocument) {
+fun IdentitySummary(doc: ReportDocument) {
     val publicKey = doc.findings.any { it.ruleId == "AOSP_TEST_KEY" || it.ruleId == "DEBUG_CERTIFICATE" }
     val title = when {
         publicKey -> "Тестовая подпись"
@@ -146,11 +157,13 @@ private fun IdentitySummary(doc: ReportDocument) {
         doc.signerVerdict == SignerVerdict.MISMATCH -> "Подпись отличается от эталона"
         else -> "Происхождение не подтверждено"
     }
-    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surface.copy(alpha = .7f)) {
-        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
-            Text(doc.identityReasonRu, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        Text("ПРОИСХОЖДЕНИЕ", style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
+        Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+        Text(doc.identityReasonRu, style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -158,20 +171,15 @@ private fun IdentitySummary(doc: ReportDocument) {
 @Composable
 fun RecommendationsCard(items: List<String>) {
     if (items.isEmpty()) return
-    AppCard {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            SectionTitle(stringResource(R.string.report_recommendations))
-            items.forEachIndexed { i, r ->
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
-                    Box(
-                        Modifier.size(24.dp).background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text("${i + 1}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                    }
-                    Text(r, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+    Column(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        SectionTitle(stringResource(R.string.report_recommendations))
+        items.forEachIndexed { i, r ->
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.Top) {
+                Text("${i + 1}".padStart(2, '0'), style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 3.dp))
+                Text(r, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                 }
-            }
         }
     }
 }
@@ -179,24 +187,16 @@ fun RecommendationsCard(items: List<String>) {
 /** Причины вывода: каждое сработавшее правило раскрывается в доказательства. */
 @Composable
 fun EvidenceCard(findings: List<ReportFinding>) {
-    AppCard {
-        Column(Modifier.padding(vertical = 12.dp)) {
-            SectionTitle(
-                stringResource(R.string.risk_evidence_title, findings.size),
-                Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-            )
-            if (findings.isEmpty()) {
-                Text(
-                    stringResource(R.string.risk_no_findings),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                )
-            }
-            findings.forEachIndexed { i, f ->
-                if (i > 0) HorizontalDivider(Modifier.padding(start = 32.dp, end = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
-                FindingRow(f)
-            }
+    Column(Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        SectionTitle(stringResource(R.string.risk_evidence_title, findings.size), Modifier.padding(vertical = 14.dp))
+        if (findings.isEmpty()) {
+            Text(stringResource(R.string.risk_no_findings), style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 8.dp))
+        }
+        findings.forEachIndexed { i, f ->
+            if (i > 0) HorizontalDivider(Modifier.padding(start = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
+            FindingRow(f)
         }
     }
 }

@@ -1,6 +1,8 @@
 package com.apkanalyzer.ui.history
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
@@ -29,6 +31,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -57,6 +60,7 @@ import com.apkanalyzer.ui.analysis.MessageContent
 import com.apkanalyzer.ui.analysis.color
 import com.apkanalyzer.ui.report.ReportContent
 import com.apkanalyzer.ui.theme.RiskColors
+import com.apkanalyzer.ui.components.FintechEyebrow
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -93,6 +97,7 @@ fun HistoryRoute(onBack: () -> Unit, onOpen: (Long) -> Unit) {
     if (confirmClear) {
         AlertDialog(
             onDismissRequest = { confirmClear = false },
+            shape = MaterialTheme.shapes.extraLarge,
             title = { Text(stringResource(R.string.history_clear_title)) },
             text = { Text(stringResource(R.string.history_clear_text)) },
             confirmButton = {
@@ -121,15 +126,17 @@ internal fun HistoryListContent(
                 val visible = remember(entries, text, riskOrdinal) { HistoryQuery(text, riskOrdinal).select(entries) }
                 Column(Modifier.fillMaxSize()) {
                     Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FintechEyebrow("Предыдущие проверки", Modifier.padding(top = 12.dp))
+                        Text(stringResource(R.string.history_title), style = MaterialTheme.typography.headlineLarge)
                         OutlinedTextField(value = text, onValueChange = { text = it }, singleLine = true,
                             placeholder = { Text(stringResource(R.string.history_search)) },
                             leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
-                            shape = MaterialTheme.shapes.extraLarge, modifier = Modifier.fillMaxWidth())
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FilterChip(selected = riskOrdinal == null, onClick = { riskOrdinal = null },
+                            shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth())
+                        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilterChip(selected = riskOrdinal == null, onClick = { riskOrdinal = null }, shape = MaterialTheme.shapes.small,
                                 label = { Text(stringResource(R.string.history_all_risks)) })
                             RiskLevel.all().forEach { risk ->
-                                FilterChip(selected = riskOrdinal == risk.ordinal, onClick = { riskOrdinal = risk.ordinal }, modifier = Modifier.testTag("history-risk-${risk.ordinal}"),
+                                FilterChip(selected = riskOrdinal == risk.ordinal, onClick = { riskOrdinal = risk.ordinal }, shape = MaterialTheme.shapes.small, modifier = Modifier.testTag("history-risk-${risk.ordinal}"),
                                     label = { Text(risk.labelRu) })
                             }
                         }
@@ -144,8 +151,11 @@ internal fun HistoryListContent(
                     if (visible.isEmpty()) Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                         Text(stringResource(R.string.history_no_matches), modifier = Modifier.padding(32.dp),
                             style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    } else LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        items(visible, key = { it.id }) { item -> HistoryRow(item, onOpen = { onOpen(item.id) }, onDelete = { onDelete(item.id) }) }
+                    } else LazyColumn(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        items(visible, key = { it.id }) { item ->
+                            HistoryRow(item, onOpen = { onOpen(item.id) }, onDelete = { onDelete(item.id) })
+                            HorizontalDivider(Modifier.padding(start = 76.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                        }
                     }
                 }
             }
@@ -159,8 +169,8 @@ private fun HistoryRow(e: AnalysisSummary, onOpen: () -> Unit, onDelete: () -> U
     val date = remember(e.analyzedAtMs) { SimpleDateFormat("d MMM yyyy, HH:mm", Locale.forLanguageTag("ru")).format(Date(e.analyzedAtMs)) }
     Surface(
         onClick = onOpen,
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = MaterialTheme.shapes.small,
+        color = MaterialTheme.colorScheme.surface,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(

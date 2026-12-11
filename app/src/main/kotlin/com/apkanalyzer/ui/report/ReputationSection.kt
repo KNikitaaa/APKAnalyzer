@@ -32,6 +32,9 @@ import com.apkanalyzer.R
 import com.apkanalyzer.ui.components.IconBubble
 import com.apkanalyzer.ui.components.SectionTitle
 import com.apkanalyzer.ui.components.AppCard
+import com.apkanalyzer.ui.components.FintechAction
+import com.apkanalyzer.ui.components.FintechOutlineAction
+import com.apkanalyzer.ui.components.FintechEyebrow
 import com.apkanalyzer.data.reputation.ReputationService
 import com.apkanalyzer.di.AppContainer
 import com.apkanalyzer.report.ReportDocument
@@ -116,10 +119,12 @@ fun ReputationCard(
     val context = LocalContext.current
     AppCard {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            FintechEyebrow("Дополнительный источник / VirusTotal")
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 IconBubble(R.drawable.ic_globe, tint = MaterialTheme.colorScheme.onSecondaryContainer, container = MaterialTheme.colorScheme.secondaryContainer, size = 36.dp)
                 SectionTitle(stringResource(R.string.reputation_title))
             }
+            androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             doc.reputation?.let { rep -> ReputationResult(doc, rep) } ?: Text(
                 stringResource(R.string.reputation_intro),
                 style = MaterialTheme.typography.bodyMedium,
@@ -132,15 +137,13 @@ fun ReputationCard(
                 }
                 ReputationUiState.NeedsKey -> {
                     Text(stringResource(R.string.reputation_needs_key), style = MaterialTheme.typography.bodyMedium)
-                    OutlinedButton(onClick = onOpenSettings, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.reputation_open_settings)) }
+                    FintechOutlineAction(stringResource(R.string.reputation_open_settings), onOpenSettings)
                 }
                 is ReputationUiState.Failed -> Text(state.message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
                 else -> {}
             }
             if (state != ReputationUiState.Running && state != ReputationUiState.NeedsKey) {
-                OutlinedButton(onClick = onRequest, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(if (doc.reputation == null) R.string.reputation_check else R.string.reputation_recheck))
-                }
+                FintechAction(stringResource(if (doc.reputation == null) R.string.reputation_check else R.string.reputation_recheck), onRequest)
             }
             doc.reputation?.link?.takeIf { ReputationService.isSafeLink(it) }?.let { link ->
                 TextButton(onClick = {
@@ -184,6 +187,7 @@ private fun ReputationResult(doc: ReportDocument, rep: HashReputation) {
 fun ReputationConsentDialog(sha256: String, onSend: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = MaterialTheme.shapes.extraLarge,
         title = { Text(stringResource(R.string.reputation_consent_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

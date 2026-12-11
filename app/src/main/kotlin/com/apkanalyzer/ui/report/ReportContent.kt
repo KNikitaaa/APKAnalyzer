@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -54,6 +55,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.apkanalyzer.ApkAnalyzerApp
 import com.apkanalyzer.R
 import com.apkanalyzer.ui.components.AppCard
+import com.apkanalyzer.ui.components.ApkGlyph
 import com.apkanalyzer.analyzer.report.FeatureEmphasis
 import com.apkanalyzer.analyzer.report.FeatureItem
 import com.apkanalyzer.analyzer.report.FeatureSection
@@ -65,6 +67,7 @@ import com.apkanalyzer.report.SourcePlan
 import com.apkanalyzer.ui.analysis.EvidenceCard
 import com.apkanalyzer.ui.analysis.RecommendationsCard
 import com.apkanalyzer.ui.analysis.RiskCard
+import com.apkanalyzer.ui.analysis.IdentitySummary
 import com.apkanalyzer.ui.theme.RiskColors
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -132,7 +135,7 @@ fun ReportContent(
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(horizontal = 21.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (doc.rulesVersion != activeRules.rulesVersion) {
@@ -147,6 +150,8 @@ fun ReportContent(
             }
         }
         item(key = "risk") { RiskCard(doc) }
+        item(key = "evidence") { EvidenceCard(doc.findings) }
+        item(key = "identity") { IdentitySummary(doc) }
         item(key = "recommendations") { RecommendationsCard(doc.recommendations) }
         item(key = "ai") {
             AiCard(
@@ -161,7 +166,6 @@ fun ReportContent(
             ReputationCard(doc = doc, state = repState, onRequest = { repVm.request(doc) }, onOpenSettings = onOpenSettings)
         }
         item(key = "actions") { ReportActionsCard(doc, sourceUri, onMessage) }
-        item(key = "evidence") { EvidenceCard(doc.findings) }
         item(key = "file") { FileCard(doc) }
         if (doc.limitations.isNotEmpty()) {
             item(key = "limitations") {
@@ -252,13 +256,17 @@ private fun ReportActionsCard(doc: ReportDocument, sourceUri: Uri?, onMessage: (
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             SectionTitle(stringResource(R.string.report_actions))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                Button(onClick = { showPdf = true }, modifier = Modifier.weight(1f).height(48.dp)) {
+                Button(onClick = { showPdf = true }, shape = CutCornerShape(topEnd = 10.dp), modifier = Modifier.weight(1f).height(48.dp)) {
                     Icon(painterResource(R.drawable.ic_description), contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.report_open_pdf))
                 }
-                FilledTonalIconButton(onClick = sharePdf, modifier = Modifier.size(48.dp)) {
-                    Icon(painterResource(R.drawable.ic_share), contentDescription = stringResource(R.string.report_share))
+                androidx.compose.material3.Surface(onClick = sharePdf, shape = CutCornerShape(topEnd = 9.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.size(48.dp)) {
+                    Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
+                        Icon(painterResource(R.drawable.ic_share), contentDescription = stringResource(R.string.report_share),
+                            tint = MaterialTheme.colorScheme.primary)
+                    }
                 }
             }
             Text(stringResource(R.string.report_save_as), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -268,7 +276,7 @@ private fun ReportActionsCard(doc: ReportDocument, sourceUri: Uri?, onMessage: (
                     ExportFormat.JSON to { jsonLauncher.launch(container.exporter.suggestedFileName(doc, ExportFormat.JSON)) },
                     ExportFormat.SARIF to { sarifLauncher.launch(container.exporter.suggestedFileName(doc, ExportFormat.SARIF)) },
                 ).forEach { (format, save) ->
-                    OutlinedButton(onClick = save, modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)) {
+                    OutlinedButton(onClick = save, shape = MaterialTheme.shapes.small, modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)) {
                         Icon(painterResource(R.drawable.ic_download), contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
                         Text(format.name)
@@ -287,7 +295,7 @@ private fun ReportActionsCard(doc: ReportDocument, sourceUri: Uri?, onMessage: (
                 contentColor = MaterialTheme.colorScheme.onErrorContainer,
             )
             if (canDeleteFile) {
-                FilledTonalButton(onClick = { confirmDelete = true }, colors = dangerColors, modifier = Modifier.fillMaxWidth()) {
+                FilledTonalButton(onClick = { confirmDelete = true }, shape = MaterialTheme.shapes.small, colors = dangerColors, modifier = Modifier.fillMaxWidth()) {
                     Icon(painterResource(R.drawable.ic_delete), contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.report_delete_file))
@@ -299,6 +307,7 @@ private fun ReportActionsCard(doc: ReportDocument, sourceUri: Uri?, onMessage: (
                     FilledTonalButton(
                         onClick = { if (!container.deviceActions.tryStart { context.startActivity(container.deviceActions.uninstallIntent(pkg)) }) onMessage(noApp) },
                         colors = dangerColors,
+                        shape = MaterialTheme.shapes.small,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Icon(painterResource(R.drawable.ic_delete), contentDescription = null, modifier = Modifier.size(18.dp))
@@ -308,6 +317,7 @@ private fun ReportActionsCard(doc: ReportDocument, sourceUri: Uri?, onMessage: (
                 }
                 OutlinedButton(
                     onClick = { if (!container.deviceActions.tryStart { context.startActivity(container.deviceActions.appDetailsIntent(pkg)) }) onMessage(noApp) },
+                    shape = MaterialTheme.shapes.small,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Icon(painterResource(R.drawable.ic_open_in), contentDescription = null, modifier = Modifier.size(18.dp))
@@ -331,6 +341,7 @@ private fun ReportActionsCard(doc: ReportDocument, sourceUri: Uri?, onMessage: (
         val failed = stringResource(R.string.report_file_delete_failed)
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
+            shape = MaterialTheme.shapes.extraLarge,
             title = { Text(stringResource(R.string.report_delete_file_title)) },
             text = { Text(stringResource(R.string.report_delete_file_text, doc.file.name)) },
             confirmButton = {
@@ -351,7 +362,18 @@ private fun ReportActionsCard(doc: ReportDocument, sourceUri: Uri?, onMessage: (
 @Composable
 private fun FileCard(doc: ReportDocument) {
     val date = SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.forLanguageTag("ru")).format(Date(doc.generatedAtMs))
-    SectionCard(
+    Column {
+        Row(Modifier.fillMaxWidth().padding(vertical = 12.dp),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            ApkGlyph(size = 42.dp)
+            Column(Modifier.weight(1f)) {
+                Text(doc.file.name, style = MaterialTheme.typography.titleMedium)
+                Text(RawFeatureFormatter.humanBytes(doc.file.sizeBytes), style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        SectionCard(
         FeatureSection(
             "file-info", stringResource(R.string.report_file_section),
             listOf(
@@ -362,18 +384,18 @@ private fun FileCard(doc: ReportDocument) {
                 FeatureItem(stringResource(R.string.report_versions), "приложение ${doc.appVersion} · анализатор ${doc.analyzerVersion} · правила ${doc.rulesVersion}"),
             ),
         ),
-    )
+        )
+    }
 }
 
 @Composable
 fun SectionCard(section: FeatureSection) {
-    AppCard {
-        Column(Modifier.padding(vertical = 12.dp)) {
-            SectionTitle(section.title, Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
-            section.items.forEachIndexed { i, item ->
-                if (i > 0) HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
-                FeatureRow(item)
-            }
+    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+        SectionTitle(section.title, Modifier.padding(horizontal = 4.dp, vertical = 10.dp))
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        section.items.forEachIndexed { i, item ->
+            if (i > 0) HorizontalDivider(Modifier.padding(start = 32.dp), color = MaterialTheme.colorScheme.outlineVariant)
+            FeatureRow(item)
         }
     }
 }
@@ -395,7 +417,7 @@ private fun FeatureRow(item: FeatureItem) {
             Modifier
                 .padding(top = 7.dp)
                 .size(8.dp)
-                .background(accent ?: MaterialTheme.colorScheme.outlineVariant, CircleShape),
+                .background(accent ?: MaterialTheme.colorScheme.outlineVariant),
         )
         SelectionContainer(Modifier.weight(1f)) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {

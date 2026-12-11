@@ -12,11 +12,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -43,8 +45,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.apkanalyzer.ApkAnalyzerApp
 import com.apkanalyzer.R
-import com.apkanalyzer.ui.components.AppCard
 import com.apkanalyzer.ui.components.IconBubble
+import com.apkanalyzer.ui.components.ApkGlyph
+import com.apkanalyzer.ui.components.FintechAction
+import com.apkanalyzer.ui.components.FintechOutlineAction
+import com.apkanalyzer.ui.components.FintechEyebrow
 import com.apkanalyzer.analyzer.AnalysisStage
 import com.apkanalyzer.ui.report.ReportContent
 import com.apkanalyzer.ui.theme.RiskColors
@@ -145,18 +150,18 @@ private fun ProgressContent(title: String, stage: AnalysisStage?, progress: Floa
                 } else {
                     CircularProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxSize(), strokeWidth = 5.dp, trackColor = MaterialTheme.colorScheme.surfaceContainerHighest)
                 }
-                Icon(painterResource(R.drawable.ic_shield), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(30.dp))
+                ApkGlyph(size = 32.dp)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(stringResource(R.string.analysis_checking), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                FintechEyebrow(stringResource(R.string.analysis_checking))
                 Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(stringResource(R.string.analysis_offline_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         if (stage != null) {
-            AppCard {
-                Column(Modifier.padding(vertical = 8.dp)) {
-                    AnalysisStage.entries.forEach { s ->
+            Column(Modifier.fillMaxWidth()) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                AnalysisStage.entries.forEach { s ->
                         val done = s.ordinal < stage.ordinal
                         val current = s == stage
                         Row(
@@ -167,11 +172,11 @@ private fun ProgressContent(title: String, stage: AnalysisStage?, progress: Floa
                             Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
                                 when {
                                     done -> Box(
-                                        Modifier.size(22.dp).background(RiskColors.LowBackground, CircleShape),
+                                        Modifier.size(22.dp).background(RiskColors.LowBackground, CutCornerShape(topEnd = 6.dp)),
                                         contentAlignment = Alignment.Center,
                                     ) { Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = RiskColors.Low, modifier = Modifier.size(16.dp)) }
                                     current -> CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.5.dp)
-                                    else -> Box(Modifier.size(10.dp).background(MaterialTheme.colorScheme.outlineVariant, CircleShape))
+                                    else -> Box(Modifier.size(10.dp).background(MaterialTheme.colorScheme.outlineVariant))
                                 }
                             }
                             Text(
@@ -182,16 +187,13 @@ private fun ProgressContent(title: String, stage: AnalysisStage?, progress: Floa
                                 modifier = if (current) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier,
                             )
                         }
-                    }
                 }
             }
         } else {
             LinearProgressIndicator(Modifier.fillMaxWidth())
         }
         Spacer(Modifier.weight(1f))
-        OutlinedButton(onClick = onCancel, modifier = Modifier.fillMaxWidth().height(48.dp)) {
-            Text(stringResource(R.string.analysis_cancel))
-        }
+        FintechOutlineAction(stringResource(R.string.analysis_cancel), onCancel)
     }
 }
 
@@ -215,9 +217,9 @@ fun MessageContent(
             Text(message, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(Modifier.weight(1f))
-        Button(onClick = primary.second, modifier = Modifier.fillMaxWidth().height(48.dp)) { Text(primary.first) }
+        FintechAction(primary.first, primary.second)
         if (secondary != null) {
-            OutlinedButton(onClick = secondary.second, modifier = Modifier.fillMaxWidth().height(48.dp)) { Text(secondary.first) }
+            FintechOutlineAction(secondary.first, secondary.second)
         }
     }
 }
